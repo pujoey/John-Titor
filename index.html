@@ -7,7 +7,7 @@
 		<title>John Titor: The Time Traveler</title>
 		<link rel="preconnect" href="https://fonts.googleapis.com">
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-		<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+		<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&family=Noto+Sans+TC:wght@500;700&family=Noto+Sans+SC:wght@500;700&display=swap" rel="stylesheet">
 		<link rel="stylesheet" href="css/main.css">
 	</head>
 	<body>
@@ -26,23 +26,27 @@
 		 		<h3>John Titor</h3>
 		 		<div class="titleSub">THE TIME TRAVELER</div>
 		 		<div class="titleRule"></div>
-		 		<p class="titleTag">A time-travel idle story — generate tokens, fund the research, and decide whether John Titor is a traveler… or a hoax.</p>
-		 		<p class="titleBegin">— CLICK TO BEGIN —</p>
+		 		<p class="titleTag" data-i18n="ui.titleTag">A time-travel idle story — generate tokens, fund the research, and decide whether John Titor is a traveler… or a hoax.</p>
+		 		<p class="titleBegin" data-i18n="ui.clickToBegin">— CLICK TO BEGIN —</p>
 		 	</div>
 			<div id="hud">
-				<div id="hudPill">Tokens: <span id="hudCount">0.00</span><small id="hudRate">+0.00/sec</small></div>
+				<div id="hudPill"><span data-i18n="ui.tokens">Tokens:</span> <span id="hudCount">0.00</span><small id="hudRate">+0.00/sec</small></div>
 				<button id="menuBtn" type="button" title="Save / load / reset">⚙</button>
 				<div id="menuPop">
-					<button id="saveCodeBtn" type="button">Save code</button>
-					<button id="loadCodeBtn" type="button">Enter code</button>
-					<button id="resetSave" type="button">Reset save</button>
+					<button id="saveCodeBtn" type="button" data-i18n="menu.saveCode">Save code</button>
+					<button id="loadCodeBtn" type="button" data-i18n="menu.loadCode">Enter code</button>
+					<button id="resetSave" type="button" data-i18n="menu.resetSave">Reset save</button>
+					<div class="menuSep"></div>
+					<div class="menuLabel" data-i18n="ui.language">Language</div>
+					<button type="button" class="langBtn" data-lang="en">English</button>
+					<button type="button" class="langBtn" data-lang="zh-TW">繁體中文</button>
 				</div>
 			</div>
 			<div id="homeSpecs" class="ghostSpecs"></div>
 			<div id="shop">
-				<h4>FACILITIES</h4>
+				<h4 data-i18n="ui.facilities">FACILITIES</h4>
 				<div id="facilityList"></div>
-				<h4 class="shopSecond">RESEARCH</h4>
+				<h4 class="shopSecond" data-i18n="ui.research">RESEARCH</h4>
 				<div id="techGrid"></div>
 			</div>
 			<div id="charLayer">
@@ -53,7 +57,7 @@
 				<div class="holoEdge"><div class="holoBody">
 					<div id="dialogText">(Click the dialog box to begin the game)</div>
 					<div class="rail"><i></i><i></i><i></i><i></i></div>
-					<div id="dialogHint">CLICK TO CONTINUE <span id="dialogNext">▼</span></div>
+					<div id="dialogHint"><span data-i18n="ui.clickToContinue">CLICK TO CONTINUE</span> <span id="dialogNext">▼</span></div>
 				</div></div>
 				<div id="diamond"><i></i></div>
 				<div id="nameplate"></div>
@@ -66,6 +70,7 @@
 		</audio>
 
 		<script src="./js/data.js"></script>
+		<script src="./js/i18n.js"></script>
 		<script src="./js/script.js"></script>
 		<script src="./js/main.js"></script>
 

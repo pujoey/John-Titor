@@ -261,7 +261,7 @@ body.titleUp #homeSpecs { display: none; }
   letter-spacing: 2.2px; color: rgba(150, 220, 255, 0.7);
   display: flex; justify-content: space-between; align-items: baseline;
 }
-.ghostSpecs .nextHd .d { color: rgba(140, 240, 180, 0.8); font-family: "Rajdhani", sans-serif; font-size: 13.5px; letter-spacing: 0; }
+.ghostSpecs .nextHd .d { color: rgba(140, 240, 180, 0.8); font-family: "Rajdhani", "Noto Sans TC", "Noto Sans SC", sans-serif; font-size: 13.5px; letter-spacing: 0; }
 .ghostSpecs .srow.diff .k { color: rgba(160, 225, 255, 0.68); }
 .ghostSpecs .srow.diff .v { color: rgba(200, 238, 255, 0.95); }
 .ghostSpecs .srow.diff .v::before { content: "\25b8 "; color: rgba(110, 200, 255, 0.75); }
@@ -269,7 +269,7 @@ body.titleUp #homeSpecs { display: none; }
 .ghostSpecs .upgradeBtn {
   display: inline-block; margin-top: 18px; padding: 0 0 2px; background: none; border: none;
   border-bottom: 1px solid rgba(140, 200, 255, 0.5); border-radius: 0;
-  font-family: "Rajdhani", sans-serif; font-size: 16.5px; font-weight: 700; letter-spacing: 1.2px;
+  font-family: "Rajdhani", "Noto Sans TC", "Noto Sans SC", sans-serif; font-size: 16.5px; font-weight: 700; letter-spacing: 1.2px;
   color: rgba(170, 225, 255, 0.95); cursor: pointer;
 }
 .ghostSpecs .upgradeBtn .price { color: rgba(255, 220, 130, 0.95); }
@@ -362,6 +362,12 @@ body.titleUp #homeSpecs { display: none; }
 }
 
 #menuPop button:hover { background: rgba(255, 255, 255, 0.08); }
+#menuPop .menuSep { height: 1px; background: rgba(255, 255, 255, 0.14); margin: 6px 4px; }
+#menuPop .menuLabel {
+  padding: 4px 10px 2px; font-size: 11px; letter-spacing: 1.5px;
+  color: rgba(210, 225, 255, 0.55); text-transform: uppercase;
+}
+#menuPop .langBtn.active { color: #ffd76a; background: rgba(255, 215, 106, 0.10); }
 
 /* ---------- Shop panel ---------- */
 #shop {
@@ -641,7 +647,7 @@ body.titleUp #hud, body.titleUp #shop, body.titleUp #dialogBox { display: none !
 .shopItem .upBtn {
   flex: none; padding: 3px 8px; border-radius: 999px;
   background: rgba(255, 190, 60, 0.14); border: 1px solid rgba(255, 205, 100, 0.65);
-  color: #ffd76a; font-family: "Rajdhani", sans-serif; font-weight: 700; font-size: 11px;
+  color: #ffd76a; font-family: "Rajdhani", "Noto Sans TC", "Noto Sans SC", sans-serif; font-weight: 700; font-size: 11px;
   letter-spacing: 0.5px; cursor: pointer; white-space: nowrap;
 }
 .shopItem .upBtn:hover:not(:disabled) { background: rgba(255, 190, 60, 0.3); color: #ffe9ad; }

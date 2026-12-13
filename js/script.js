@@ -73,6 +73,34 @@ function stopJohnVoice() {
   johnVoice.pause();
 }
 
+/***************** LOCALIZED NAMES ***************/
+function facName(f) { return tr("fac." + f.id + ".name"); }
+function facBlurb(f) { return tr("fac." + f.id + ".blurb"); }
+function techName(x) { return tr("tech." + x.id + ".name"); }
+function trackName(x) { return tr(x.track === "Hoax" ? "track.hoax" : "track.time"); }
+function homeName(l) { return tr("home." + l.level + ".name"); }
+function homeReal(l) { return tr("home." + l.level + ".real"); }
+function specLabel(label) { return tr("spec." + label.toLowerCase()); }
+function specValue(lvl, r) {
+  var k = "specval." + lvl.level + "." + r[0].toLowerCase();
+  var v = tr(k);
+  return v === k ? r[1] : v;
+}
+function facSub(f) {
+  return f.id === "computer" ? facBlurb(f)
+    : (facBlurb(f) ? facBlurb(f) + " \u00b7 " : "") + "+" + f.ratePerSec.toFixed(2) + tr("ui.perSec");
+}
+function facTip(f) {
+  return tr("tip.name") + facName(f) + "\n" + tr("tip.cost") + f.cost + tr("tip.tokens") +
+    "\n" + tr("tip.generation") + f.ratePerSec.toFixed(2) + tr("ui.perSec");
+}
+function techSub(x) { return trackName(x) + " " + tr("track.suffix"); }
+function techTip(x) {
+  return tr("tip.name") + techName(x) + "\n" + tr("tip.cost") + x.cost + tr("tip.tokens") +
+    "\n" + tr("tip.generation") + x.ratePerSec.toFixed(2) + tr("ui.perSec") +
+    "\n" + tr("tip.track") + trackName(x);
+}
+
 /***************** DIALOG ***************/
 // Scene line texts carry a "Name: " prefix from the 2015 script; the
 // nameplate shows the speaker now, so strip the prefix for char lines.
@@ -97,7 +125,7 @@ function setDialog(text, charId) {
   var introDone = Game.state.scenesSeen.indexOf("intro") !== -1;
   dialogBox.style.display = (text || !introDone) ? "block" : "none";
   if (charId && CHARACTERS[charId] && !isNarration) {
-    nameplate.textContent = CHARACTERS[charId].name.toUpperCase();
+    nameplate.textContent = tr("char." + charId).toUpperCase();
     nameplate.style.display = "block";
   } else {
     nameplate.style.display = "none";
@@ -117,7 +145,9 @@ function playScene(sceneId) {
 function showLine() {
   var line = dialog.lines[dialog.index];
   if (!line) { endScene(); return; }
-  setDialog(stripSpeakerPrefix(line.text, line.char), line.char);
+  var dlgKey = "dlg." + dialog.sceneId + "." + dialog.index;
+  var locText = tr(dlgKey);
+  setDialog(locText !== dlgKey ? locText : stripSpeakerPrefix(line.text, line.char), line.char);
   showPortrait(line.char, true);
 }
 
@@ -204,24 +234,24 @@ function showTechOverlay(tech) {
   var cols = document.createElement("div"); cols.className = "cols";
   var tile = document.createElement("div"); tile.className = "iconTile";
   var img = document.createElement("img"); img.src = tech.icon; img.alt = "";
-  var stamp = document.createElement("div"); stamp.className = "stamp"; stamp.textContent = "RESEARCHED";
+  var stamp = document.createElement("div"); stamp.className = "stamp"; stamp.textContent = tr("card.researched");
   tile.appendChild(img); tile.appendChild(stamp);
   var body = document.createElement("div");
-  var h = document.createElement("h3"); h.textContent = tech.name;
+  var h = document.createElement("h3"); h.textContent = techName(tech);
   var badges = document.createElement("div"); badges.className = "badges";
   var b1 = document.createElement("span"); b1.className = "badge track";
-  b1.textContent = tech.track.toUpperCase() + " TRACK";
+  b1.textContent = (trackName(tech) + " " + tr("track.suffix")).toUpperCase();
   var b2 = document.createElement("span"); b2.className = "badge rate";
-  b2.textContent = "+" + tech.ratePerSec.toFixed(2) + " TOKENS / SEC";
+  b2.textContent = "+" + tech.ratePerSec.toFixed(2) + " " + tr("card.perSec");
   badges.appendChild(b1); badges.appendChild(b2);
   var lore = document.createElement("p"); lore.className = "lore"; lore.innerHTML = tech.description;
   body.appendChild(h); body.appendChild(badges); body.appendChild(lore);
   cols.appendChild(tile); cols.appendChild(body);
   var foot = document.createElement("div"); foot.className = "foot";
   var paid = document.createElement("div"); paid.className = "paid";
-  paid.textContent = "\u2713 " + tech.cost + " TOKENS SPENT";
+  paid.textContent = tr("card.spent", { cost: tech.cost });
   var close = document.createElement("div"); close.className = "close";
-  close.textContent = "CLICK ANYWHERE TO CLOSE";
+  close.textContent = tr("card.close");
   foot.appendChild(paid); foot.appendChild(close);
   overlay.appendChild(cols); overlay.appendChild(foot);
   if (tech.voice) {
@@ -243,26 +273,26 @@ function showSaveCodePanel(mode) {
   // Clicks inside the panel must not fall through to the overlay's dismiss handler.
   ta.addEventListener("click", function (e) { e.stopPropagation(); });
   if (mode === "export") {
-    h.textContent = "Your save code";
+    h.textContent = tr("save.title");
     ta.value = Game.exportSaveCode();
     ta.readOnly = true;
-    p.textContent = "Copy this code and keep it somewhere safe. On any device or browser, choose 'Enter code' and paste it back — the game reads it as your exact game state.";
+    p.textContent = tr("save.desc");
     overlay.appendChild(h); overlay.appendChild(ta); overlay.appendChild(p);
     overlay.style.display = "block";
     ta.select();
   } else {
-    h.textContent = "Enter save code";
-    ta.placeholder = "Paste your JT1-... save code here";
-    p.textContent = "This replaces the game state on this browser with the state in the code.";
+    h.textContent = tr("load.title");
+    ta.placeholder = tr("load.placeholder");
+    p.textContent = tr("load.desc");
     var btn = document.createElement("button");
-    btn.type = "button"; btn.textContent = "Load this code";
+    btn.type = "button"; btn.textContent = tr("load.btn");
     btn.style.display = "block"; btn.style.margin = "10px auto";
     btn.addEventListener("click", function (e) {
       e.stopPropagation();
       if (Game.importSaveCode(ta.value)) {
         location.reload(); // boot path rebuilds the shop, background and portrait from the loaded state
       } else {
-        p.textContent = "That code could not be read. Check that you pasted the whole code, unchanged.";
+        p.textContent = tr("load.error");
       }
     });
     overlay.appendChild(h); overlay.appendChild(ta); overlay.appendChild(btn); overlay.appendChild(p);
@@ -282,17 +312,17 @@ function showEndingCredits() {
   overlay.innerHTML = "";
   var art = document.createElement("div"); art.className = "art";
   var eyebrow = document.createElement("div"); eyebrow.className = "eyebrow";
-  eyebrow.textContent = "TIME TRAVEL ENDING";
-  var h = document.createElement("h3"); h.textContent = "THE TIME MACHINE WORKS";
+  eyebrow.textContent = tr("end.eyebrow");
+  var h = document.createElement("h3"); h.textContent = tr("end.title");
   var sub = document.createElement("p"); sub.className = "sub";
-  sub.textContent = "You followed John's blueprint all the way \u2014 and the C204 sings. Somewhere up the worldline, 2036 is waiting.";
+  sub.textContent = tr("end.sub");
   var stats = document.createElement("div"); stats.className = "stats";
   var started = Game.state.runStartedAt || Date.now();
   var cells = [
-    [Math.floor(Game.state.rp).toLocaleString("en-US"), "TOKENS"],
-    [Game.state.techsResearched.length + " / " + TECHS.length, "RESEARCH"],
-    [Game.state.facilitiesOwned.length + " / " + FACILITIES.length, "FACILITIES"],
-    [fmtRunTime(Date.now() - started), "RUN TIME"]
+    [Math.floor(Game.state.rp).toLocaleString("en-US"), tr("end.tokens")],
+    [Game.state.techsResearched.length + " / " + TECHS.length, tr("end.research")],
+    [Game.state.facilitiesOwned.length + " / " + FACILITIES.length, tr("end.facilities")],
+    [fmtRunTime(Date.now() - started), tr("end.runtime")]
   ];
   cells.forEach(function (c) {
     var d = document.createElement("div"); d.className = "stat";
@@ -302,7 +332,7 @@ function showEndingCredits() {
   });
   var actions = document.createElement("div"); actions.className = "actions";
   var keep = document.createElement("button"); keep.type = "button";
-  keep.className = "keep"; keep.textContent = "Keep playing";
+  keep.className = "keep"; keep.textContent = tr("end.keep");
   keep.addEventListener("click", function (e) {
     e.stopPropagation();
     stopOverlayAudio();
@@ -311,14 +341,14 @@ function showEndingCredits() {
     startBgm();
   });
   var again = document.createElement("button"); again.type = "button";
-  again.className = "again"; again.textContent = "New game \u2014 chase the Hoax";
+  again.className = "again"; again.textContent = tr("end.again");
   again.addEventListener("click", function (e) {
     e.stopPropagation();
     Game.resetGame();
   });
   actions.appendChild(keep); actions.appendChild(again);
   var credits = document.createElement("p"); credits.className = "credits";
-  credits.textContent = "John Titor: The Time Traveler \u00b7 Game made by: Joey Lin";
+  credits.textContent = tr("end.credits");
   stopOverlayAudio();
   stopBgm();
   overlayAudio = new Audio("./voices/openingMenu.wav");
@@ -342,8 +372,8 @@ function specRows(lvl, other) {
   lvl.specs.forEach(function (r) {
     var row = document.createElement("div"); row.className = "srow";
     if (other && otherByLabel[r[0]] !== r[1]) row.classList.add("diff");
-    var k = document.createElement("div"); k.className = "k"; k.textContent = r[0];
-    var v = document.createElement("div"); v.className = "v"; v.textContent = r[1];
+    var k = document.createElement("div"); k.className = "k"; k.textContent = specLabel(r[0]);
+    var v = document.createElement("div"); v.className = "v"; v.textContent = specValue(lvl, r);
     row.appendChild(k); row.appendChild(v);
     wrap.appendChild(row);
   });
@@ -360,10 +390,10 @@ function renderHomeSpecs() {
   _specsLevelShown = cur.level;
   mount.innerHTML = "";
   var hd = document.createElement("div"); hd.className = "hd";
-  hd.textContent = cur.name.toUpperCase() + " \u00b7 LV" + cur.level;
+  hd.textContent = homeName(cur).toUpperCase() + " \u00b7 LV" + cur.level;
   mount.appendChild(hd);
   var rateLine = document.createElement("div"); rateLine.className = "rate";
-  rateLine.textContent = "+" + cur.ratePerSec.toFixed(2) + " tokens/sec \u00b7 real " + cur.real;
+  rateLine.textContent = tr("specs.rateLine", { rate: cur.ratePerSec.toFixed(2), real: homeReal(cur) });
   mount.appendChild(rateLine);
   mount.appendChild(specRows(cur, null));
 }
@@ -390,25 +420,20 @@ function makeShopItem(icon, name, sub) {
 
 function buildShop() {
   FACILITIES.forEach(function (f) {
-    var sub = f.id === "computer"
-      ? f.blurb
-      : (f.blurb ? f.blurb + " · " : "") + "+" + f.ratePerSec.toFixed(2) + "/sec";
-    var el = makeShopItem(f.icon, f.name, sub);
-    el.title = "Name: " + f.name + "\nCost: " + f.cost + " tokens" +
-      "\nToken Generation: +" + f.ratePerSec.toFixed(2) + "/sec";
+    var el = makeShopItem(f.icon, facName(f), facSub(f));
+    el.title = facTip(f);
     if (f.id === "computer") {
       el.classList.add("hasSpecs");
       var upBtn = document.createElement("button");
       upBtn.type = "button";
       upBtn.className = "upBtn";
-      upBtn.textContent = "UPGRADE";
-      upBtn.title = "Upgrade your home rig to the next level";
+      upBtn.textContent = tr("shop.upgrade");
+      upBtn.title = tr("shop.upgradeTitle");
       upBtn.addEventListener("click", function (e) {
         e.stopPropagation();
         if (!Game.buyHomeUpgrade()) return;
         var now = HOME_LEVELS[(Game.state.homeLevel || 1) - 1];
-        setDialog("(Your home rig is now a " + now.name + " \u2014 token generation +" +
-          now.ratePerSec.toFixed(2) + "/sec)", null);
+        setDialog(tr("sys.upgraded", { name: homeName(now), rate: now.ratePerSec.toFixed(2) }), null);
         renderHomeSpecs();
         refreshAvailability();
       });
@@ -423,13 +448,12 @@ function buildShop() {
     el.addEventListener("click", function () {
       if (f.id === "computer") {
         Game.clickComputer();
-        if (!dialog.active) setDialog("(You did some googling on your own computer)", null);
+        if (!dialog.active) setDialog(tr("sys.googling"), null);
         return;
       }
       if (Game.state.facilitiesOwned.indexOf(f.id) !== -1) return; // owned: no-op
       if (!Game.buyFacility(f.id)) return;
-      setDialog("Moving to NEW FACILITY... Congratulation! You constructed a " +
-        f.name + " (Token generation +" + f.ratePerSec.toFixed(2) + "/sec).", null);
+      setDialog(tr("sys.newFacility", { name: facName(f), rate: f.ratePerSec.toFixed(2) }), null);
       if (f.triggersEnding && !Game.state.ended) { playScene("endingTimeTravel"); }
     });
     facilityList.appendChild(el);
@@ -437,15 +461,13 @@ function buildShop() {
   });
 
   TECHS.forEach(function (t) {
-    var el = makeShopItem(t.icon, t.name, t.track + " track");
-    el.title = "Name: " + t.name + "\nCost: " + t.cost + " tokens" +
-      "\nToken Generation: +" + t.ratePerSec.toFixed(2) + "/sec" +
-      "\nTrack: " + t.track;
+    var el = makeShopItem(t.icon, techName(t), techSub(t));
+    el.title = techTip(t);
     el.addEventListener("click", function () {
       if (Game.state.techsResearched.indexOf(t.id) !== -1) return;
       if (!Game.buyTech(t.id)) return;
       showTechOverlay(t);
-      setDialog("(You have acquired new technology '" + t.name + "')", null);
+      setDialog(tr("sys.newTech", { name: techName(t) }), null);
       if (t.scene && Game.state.scenesSeen.indexOf(t.scene) === -1) {
         // Queue the story beat after the lore card is dismissed:
         // it starts on the next dialog click via pendingScene.
@@ -469,6 +491,10 @@ var STAGE_VIDEOS = {
   gb300: { webm: "./images/gb300-rotating-alpha.webm", poster: "./images/gb300-poster.png", label: "GB300 NVL72 \u00b7 Data Center" }
 };
 var _stageKeyShown = "lv1";
+function stageLabel(key) {
+  if (key === "gb300") return tr("stage.gb300");
+  return homeName(HOME_LEVELS[Number(key.slice(2)) - 1]);
+}
 function currentStageKey() {
   if (Game.state.facilitiesOwned.indexOf("lab") !== -1) return "gb300";
   return "lv" + Math.min(Game.state.homeLevel || 1, HOME_LEVELS.length);
@@ -494,7 +520,7 @@ function syncStageVideo() {
   var p = vid.play();
   if (p && p.catch) p.catch(function () {});
   var stage = document.getElementById("laptopStage");
-  if (stage) stage.title = set.label + " \u2014 click to generate +1 token";
+  if (stage) stage.title = tr("stage.clickTip", { label: stageLabel(key) });
 }
 
 /***************** LAPTOP CLICKER ***************/
@@ -512,7 +538,7 @@ if (laptopStage) {
     fx.style.top = (e.clientY - r.top - 14) + "px";
     laptopStage.appendChild(fx);
     setTimeout(function () { fx.remove(); }, 950);
-    if (!dialog.active) setDialog("(You did some googling on your own computer)", null);
+    if (!dialog.active) setDialog(tr("sys.googling"), null);
   });
 }
 
@@ -525,7 +551,7 @@ function refreshAvailability() {
   if (hudText !== lastHudText) {
     lastHudText = hudText;
     hudCount.textContent = hudText;
-    hudRate.textContent = "+" + Game.state.ratePerSec.toFixed(2) + "/sec";
+    hudRate.textContent = "+" + Game.state.ratePerSec.toFixed(2) + tr("ui.perSec");
   }
 
   syncStageVideo();
@@ -551,34 +577,34 @@ function refreshAvailability() {
       // used to keep makeShopItem's dimmed "cant" class forever) and keep
       // its name, rate AND hover description tracking the current level.
       el.className = "shopItem can hasSpecs";
-      el.querySelector(".nm").textContent = hl.name;
-      el.querySelector(".sub").textContent = "Home rig \u00b7 Lv" + hl.level + " \u00b7 click: +1 token";
-      el._costEl.textContent = "+" + hl.ratePerSec.toFixed(2) + "/sec";
-      el.title = "Name: " + hl.name + "\nHome rig \u00b7 Lv" + hl.level +
-        "\nToken Generation: +" + hl.ratePerSec.toFixed(2) + "/sec" +
-        "\nClick: +1 token \u00b7 UPGRADE: next home-rig level";
+      el.querySelector(".nm").textContent = homeName(hl);
+      el.querySelector(".sub").textContent = tr("shop.homeSub", { n: hl.level });
+      el._costEl.textContent = "+" + hl.ratePerSec.toFixed(2) + tr("ui.perSec");
+      el.title = tr("tip.name") + homeName(hl) + "\n" + tr("shop.homeSub", { n: hl.level }) +
+        "\n" + tr("tip.generation") + hl.ratePerSec.toFixed(2) + tr("ui.perSec") +
+        "\n" + tr("shop.clickLine");
       var nxt = HOME_LEVELS[Game.state.homeLevel || 1] || null;
       if (el._upBtn) {
         if (nxt) {
-          el._upBtn.textContent = "UPGRADE \u25b8 " + nxt.cost;
+          el._upBtn.textContent = tr("shop.upgrade") + " \u25b8 " + nxt.cost;
           el._upBtn.disabled = rp < nxt.cost;
-          el._upBtn.title = "Upgrade to Lv" + nxt.level + " " + nxt.name + " \u2014 " + nxt.cost + " tokens";
+          el._upBtn.title = tr("shop.upgradeToTitle", { level: nxt.level, name: homeName(nxt), cost: nxt.cost });
         } else {
-          el._upBtn.textContent = "MAX";
+          el._upBtn.textContent = tr("shop.max");
           el._upBtn.disabled = true;
-          el._upBtn.title = "Home rig at max level \u2014 the next step up is a facility";
+          el._upBtn.title = tr("shop.maxTitle");
         }
       }
       renderHomeSpecs();
     } else if (owned) {
       el.className = "shopItem owned";
-      el._costEl.textContent = "OWNED";
+      el._costEl.textContent = tr("shop.owned");
     } else if (rp >= f.cost) {
       el.className = "shopItem can";
-      el._costEl.innerHTML = f.cost + "<small>tokens</small>";
+      el._costEl.innerHTML = f.cost + "<small>" + tr("shop.tokensSmall") + "</small>";
     } else {
       el.className = "shopItem cant";
-      el._costEl.innerHTML = f.cost + "<small>tokens</small>";
+      el._costEl.innerHTML = f.cost + "<small>" + tr("shop.tokensSmall") + "</small>";
     }
     if (facJustRevealed) el.classList.add("justRevealed");
   });
@@ -602,7 +628,7 @@ function refreshAvailability() {
     anyTechVisible = true;
     if (done) {
       el.className = "shopItem done";
-      el._costEl.textContent = "DONE";
+      el._costEl.textContent = tr("shop.done");
     } else if (rp >= t.cost) {
       el.className = "shopItem can";
       el._costEl.textContent = t.cost;
@@ -614,6 +640,45 @@ function refreshAvailability() {
   });
   if (researchHeader) researchHeader.style.display = anyTechVisible ? "" : "none";
 }
+
+/***************** LOCALIZATION WIRING ***************/
+function refreshShopTexts() {
+  FACILITIES.forEach(function (f) {
+    var el = facilityEls[f.id];
+    if (!el || f.id === "computer") return; // the computer item is refreshed live
+    el.querySelector(".nm").textContent = facName(f);
+    el.querySelector(".sub").textContent = facSub(f);
+    el.title = facTip(f);
+  });
+  TECHS.forEach(function (x) {
+    var el = techEls[x.id];
+    if (!el) return;
+    el.querySelector(".nm").textContent = techName(x);
+    el.querySelector(".sub").textContent = techSub(x);
+    el.title = techTip(x);
+  });
+}
+function relocalize() {
+  document.querySelectorAll("[data-i18n]").forEach(function (el) {
+    el.textContent = tr(el.getAttribute("data-i18n"));
+  });
+  document.querySelectorAll(".langBtn").forEach(function (b) {
+    b.classList.toggle("active", b.getAttribute("data-lang") === I18N.lang);
+  });
+  refreshShopTexts();
+  lastHudText = ""; // force the HUD (incl. the rate suffix) to rewrite in the new language
+  refreshAvailability();
+  _specsLevelShown = 0;
+  renderHomeSpecs();
+  var st = document.getElementById("laptopStage");
+  if (st) st.title = tr("stage.clickTip", { label: stageLabel(currentStageKey()) });
+  if (dialog.active) showLine();
+  else if (!Game.state.scenesSeen.length) dialogText.textContent = tr("ui.dialogStart");
+}
+window.onLanguageChanged = relocalize;
+document.querySelectorAll(".langBtn").forEach(function (b) {
+  b.addEventListener("click", function () { I18N.setLang(b.getAttribute("data-lang")); });
+});
 
 /***************** GEAR MENU ***************/
 menuBtn.addEventListener("click", function (e) {
@@ -630,6 +695,8 @@ menuPop.addEventListener("click", function () {
 /***************** BOOT ***************/
 function boot(offlineEarned) {
   buildShop();
+  relocalize();
+  I18N.init(); // loads the saved language (async); relocalize runs again on arrival
   // Items already owned / researched count as revealed from the start.
   FACILITIES.forEach(function (f) {
     if (f.id === "computer" || Game.state.facilitiesOwned.indexOf(f.id) !== -1) revealedFac[f.id] = true;
@@ -650,8 +717,7 @@ function boot(offlineEarned) {
     overlay.style.display = "none";
   }
   if (offlineEarned > 0 && !dialog.active) {
-    setDialog("(While you were away, your compute generated " +
-      offlineEarned.toFixed(2) + " tokens.) Click to continue.", null);
+    setDialog(tr("sys.offline", { n: offlineEarned.toFixed(2) }), null);
   }
   var resetBtn = document.getElementById("resetSave");
   if (resetBtn) resetBtn.addEventListener("click", function () { Game.resetGame(); });
