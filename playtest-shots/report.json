@@ -19,7 +19,7 @@
     "rate": 0
    },
    "after": {
-    "rp": 5.37680499999999,
+    "rp": 5.373982999999991,
     "rate": 0.17,
     "started": true
    },
@@ -33,7 +33,7 @@
    "step": "buy_lab",
    "returned": true,
    "state": {
-    "rp": 4970.286178000005,
+    "rp": 4971.270178000005,
     "rate": 10.17,
     "owned": [
      "computer",
@@ -63,13 +63,13 @@
   {
    "step": "save_code_roundtrip",
    "import_ok": true,
-   "rp_before": 5132.16,
-   "rp_restored": 4986.1543040000015
+   "rp_before": 4982.12,
+   "rp_restored": 4989.1814740000045
   },
   {
    "step": "reload_persistence",
    "state": {
-    "rp": 5010.171303999987,
+    "rp": 5011.834103999986,
     "owned": [
      "computer",
      "lab"
@@ -78,7 +78,19 @@
      "tech1"
     ]
    },
-   "rp_close": false
+   "rp_close": true
+  },
+  {
+   "step": "reset_save",
+   "state": {
+    "rp": 0,
+    "rate": 0,
+    "owned": [],
+    "techs": [],
+    "scenes": []
+   },
+   "cleared": true,
+   "stored_rp": null
   },
   {
    "step": "errors_summary",

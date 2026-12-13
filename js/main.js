@@ -32,7 +32,9 @@ function recomputeRate() {
 }
 
 /***************** SAVE / LOAD ***************/
+var saveDisabled = false; // set by resetGame so the reload's beforeunload save can't resurrect the old state
 function saveGame() {
+  if (saveDisabled) return;
   state.savedAt = Date.now();
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) { /* private mode etc. */ }
 }
@@ -57,6 +59,7 @@ function loadGame() {
 }
 
 function resetGame() {
+  saveDisabled = true; // beforeunload would otherwise save the current state right back
   try { localStorage.removeItem(SAVE_KEY); } catch (e) { }
   location.reload();
 }

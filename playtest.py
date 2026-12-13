@@ -99,6 +99,17 @@ with sync_playwright() as p:
     step("reload_persistence", state=persisted,
          rp_close=isinstance(persisted.get("rp"), (int, float)) and abs(persisted["rp"] - saved_rp) < 60)
     page.screenshot(path=f"{OUT}/07-after-reload.png")
+
+    # reset regression: Reset save must zero the game and survive the reload
+    # (beforeunload used to write the old state back over the cleared save).
+    page.click("#menuBtn"); page.wait_for_timeout(200)
+    page.click("#resetSave")
+    page.wait_for_timeout(2500)
+    after_reset = js(page, "() => ({rp: Game.state.rp, rate: Game.state.ratePerSec, owned: Game.state.facilitiesOwned, techs: Game.state.techsResearched, scenes: Game.state.scenesSeen})")
+    stored = page.evaluate("() => localStorage.getItem('johnTitorPhase0SaveV1')")
+    step("reset_save", state=after_reset,
+         cleared=(after_reset["rp"] < 1 and after_reset["rate"] == 0 and after_reset["techs"] == [] and after_reset["scenes"] == []),
+         stored_rp=(json.loads(stored)["rp"] if stored else None))
     browser.close()
 
 step("errors_summary", console_errors=report["console_errors"][:15], page_errors=report["page_errors"])
