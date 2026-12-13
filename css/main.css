@@ -477,7 +477,7 @@ body.titleUp #homeSpecs { display: none; }
   display: none;
   position: absolute;
   left: 26px;
-  bottom: 9%;
+  bottom: 0;
   width: 264px;
   height: 50%;
   z-index: 5;
@@ -499,29 +499,29 @@ body.titleUp #homeSpecs { display: none; }
    Translucent glowing panel, cut corners, diamond marker, slatted side rail.
    Per-speaker tint via .tint-john (purple) / .tint-amelia (teal) / .tint-you (blue). */
 #dialogBox {
-  --edgeA: #a8e2ff; --edgeB: #008cff; --glow: rgba(0, 170, 255, 0.45);
-  --bodyA: rgba(24, 110, 205, 0.28); --bodyB: rgba(6, 38, 92, 0.40);
+  --edgeA: #a8e2ff; --edgeB: #008cff; --glow: rgba(0, 170, 255, 0.26);
+  --bodyA: rgba(24, 110, 205, 0.16); --bodyB: rgba(6, 38, 92, 0.24);
   --name: #bdeaff;
   position: absolute;
   left: 302px;
-  bottom: 15%;
+  bottom: 18px;
   width: min(600px, calc(100% - 590px));
   min-width: 320px;
   z-index: 10;
   cursor: pointer;
   box-sizing: border-box;
-  filter: drop-shadow(0 0 14px var(--glow)) drop-shadow(0 14px 28px rgba(0, 0, 0, 0.45));
+  filter: drop-shadow(0 0 8px var(--glow)) drop-shadow(0 14px 28px rgba(0, 0, 0, 0.45));
 }
 
-#dialogBox.tint-john   { --edgeA: #d9bcff; --edgeB: #7b2ff7; --glow: rgba(150, 80, 255, 0.5);
-                         --bodyA: rgba(109, 59, 209, 0.30); --bodyB: rgba(38, 12, 84, 0.42); --name: #e2ccff; }
-#dialogBox.tint-amelia { --edgeA: #a7f3ea; --edgeB: #0d9488; --glow: rgba(20, 184, 166, 0.45);
-                         --bodyA: rgba(15, 118, 110, 0.30); --bodyB: rgba(6, 52, 48, 0.42); --name: #b8fff2; }
-#dialogBox.tint-you    { --edgeA: #a8e2ff; --edgeB: #008cff; --glow: rgba(0, 170, 255, 0.45);
-                         --bodyA: rgba(24, 110, 205, 0.28); --bodyB: rgba(6, 38, 92, 0.40); --name: #bdeaff; }
+#dialogBox.tint-john   { --edgeA: #d9bcff; --edgeB: #7b2ff7; --glow: rgba(150, 80, 255, 0.28);
+                         --bodyA: rgba(109, 59, 209, 0.17); --bodyB: rgba(38, 12, 84, 0.25); --name: #e2ccff; }
+#dialogBox.tint-amelia { --edgeA: #a7f3ea; --edgeB: #0d9488; --glow: rgba(20, 184, 166, 0.26);
+                         --bodyA: rgba(15, 118, 110, 0.17); --bodyB: rgba(6, 52, 48, 0.25); --name: #b8fff2; }
+#dialogBox.tint-you    { --edgeA: #a8e2ff; --edgeB: #008cff; --glow: rgba(0, 170, 255, 0.26);
+                         --bodyA: rgba(24, 110, 205, 0.16); --bodyB: rgba(6, 38, 92, 0.24); --name: #bdeaff; }
 
 #dialogBox .holoEdge {
-  background: linear-gradient(150deg, var(--edgeA), var(--edgeB) 55%, var(--edgeA));
+  background: linear-gradient(150deg, color-mix(in srgb, var(--edgeA) 62%, transparent), color-mix(in srgb, var(--edgeB) 62%, transparent) 55%, color-mix(in srgb, var(--edgeA) 62%, transparent));
   padding: 1.5px;
   clip-path: polygon(22px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%, 0 22px);
 }
