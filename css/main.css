@@ -211,92 +211,68 @@ canvas {
 .overlay.endMode .actions .again { background: rgba(255, 255, 255, 0.06); color: #e8ecf4; border: 1px solid rgba(255, 255, 255, 0.18); }
 .overlay.endMode .credits { margin-top: 16px; color: #77839b; font-size: 14px; }
 
-/* ---------- Home rig: center stage + blue holo spec window ---------- */
-.specBtn {
-  position: absolute;
-  right: 8px;
-  bottom: 8px;
-  font-family: "Orbitron", "Rajdhani", sans-serif;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 1.6px;
-  color: #cdb9ff;
-  background: rgba(109, 59, 209, 0.3);
-  border: 1px solid rgba(157, 124, 255, 0.55);
-  border-radius: 999px;
-  padding: 3px 9px 4px;
-  cursor: pointer;
+/* ---------- The laptop in the middle of the room (the token clicker) ---------- */
+#laptopStage {
+  position: absolute; left: 50%; top: 47%; transform: translate(-50%, -50%);
+  width: 370px; z-index: 2; cursor: pointer;
 }
-.specBtn:hover { background: rgba(109, 59, 209, 0.55); color: #fff; }
-.shopItem.hasSpecs { padding-bottom: 32px; }
-
-.overlay.stageMode {
-  background: none;
-  border: none;
-  box-shadow: none;
-  padding: 0;
-  width: auto;
-  max-height: none;
-  overflow: visible;
-}
-.stageWrap { position: relative; width: 740px; max-width: 94vw; }
-.stageVideo {
-  display: block; width: 100%;
+#laptopVideo {
+  display: block; width: 100%; pointer-events: none;
   filter: drop-shadow(0 24px 30px rgba(0, 0, 0, 0.45));
 }
-.holoWin {
-  position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
-  width: 660px; max-width: 96%;
-  filter: drop-shadow(0 0 18px rgba(64, 170, 255, 0.45)) drop-shadow(0 16px 30px rgba(0, 0, 0, 0.4));
+.floatPlus {
+  position: absolute; z-index: 3; pointer-events: none;
+  font-family: "Orbitron", sans-serif; font-weight: 700; font-size: 19px;
+  color: #8df0ff; text-shadow: 0 0 10px rgba(60, 180, 255, 0.8), 0 2px 6px rgba(0,0,0,.6);
+  animation: floatUp 0.95s ease-out forwards;
 }
-.holoWin .edge {
-  background: linear-gradient(150deg, #bfe6ff, #2f8fe8 55%, #bfe6ff);
-  padding: 1.5px;
-  clip-path: polygon(18px 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%, 0 18px);
+@keyframes floatUp {
+  from { opacity: 0; transform: translateY(6px); }
+  18% { opacity: 1; }
+  to { opacity: 0; transform: translateY(-46px); }
 }
-.holoWin .body {
-  position: relative; padding: 13px 18px 12px; text-align: left;
-  background: linear-gradient(155deg, rgba(38, 120, 205, 0.36), rgba(8, 40, 84, 0.5) 60%, rgba(38, 120, 205, 0.36));
-  clip-path: polygon(18px 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%, 0 18px);
+body.titleUp #laptopStage { display: none; }
+
+/* ---------- Home rig specs: ghost text on the left, no box ---------- */
+.overlay.stageMode {
+  background: none; border: none; box-shadow: none; backdrop-filter: none;
+  padding: 0; width: auto; pointer-events: none;
 }
-.holoWin .body::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: repeating-linear-gradient(0deg, rgba(160, 215, 255, 0.06) 0 1px, transparent 1px 4px);
+.stageWrap { position: relative; width: min(1100px, 96vw); height: 560px; }
+.ghostSpecs {
+  position: absolute; left: 8px; top: 22px; width: 315px; pointer-events: auto;
+  opacity: 0.55; transition: opacity 0.25s ease;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55), 0 0 2px rgba(0, 0, 0, 0.6);
 }
-.holoWin .eyebrow {
-  font-family: "Orbitron", "Rajdhani", sans-serif; font-size: 12px; font-weight: 700;
-  letter-spacing: 2.5px; color: #dff2ff; display: flex; justify-content: space-between; align-items: center;
+.ghostSpecs:hover { opacity: 1; }
+.ghostSpecs .hd {
+  font-family: "Orbitron", sans-serif; font-size: 12.5px; font-weight: 700;
+  letter-spacing: 3px; color: rgba(190, 225, 255, 0.75);
 }
-.holoWin .eyebrow .x { color: #9fd0ff; font-size: 14px; letter-spacing: 0; }
-.holoWin .rateLine { color: #8ef0b3; font-size: 13.5px; font-weight: 700; margin: 2px 0 7px; }
-.holoWin .specTable { width: 100%; border-collapse: collapse; font-size: 14px; position: relative; z-index: 1; }
-.holoWin .specTable td {
-  padding: 3.5px 6px 3.5px 0; border-bottom: 1px solid rgba(140, 200, 255, 0.16); vertical-align: top;
-}
-.holoWin .specTable td.k { color: #8fc6f5; font-weight: 700; width: 66px; white-space: nowrap; }
-.holoWin .specTable td.v { color: #eef8ff; font-weight: 600; }
-.holoWin .specTable tr.diff td.k, .holoWin .specTable tr.diff td.v { color: #aee6ff; }
-.holoWin .specTable tr.diff td.v::before { content: "\25b8 "; color: #4fc3ff; }
-.holoCols { display: flex; gap: 20px; position: relative; z-index: 1; }
-.holoCol { flex: 1; min-width: 0; }
-.holoWin .nextHead {
+.ghostSpecs .rate { color: rgba(140, 240, 180, 0.8); font-size: 14px; font-weight: 700; margin: 3px 0 12px; }
+.ghostSpecs .srow { display: flex; gap: 10px; font-size: 15.5px; line-height: 1.5; }
+.ghostSpecs .srow .k { flex: none; width: 58px; color: rgba(170, 205, 245, 0.62); font-weight: 700; letter-spacing: 0.6px; }
+.ghostSpecs .srow .v { color: rgba(255, 255, 255, 0.88); font-weight: 600; }
+.ghostSpecs .nextHd {
+  margin: 16px 0 4px; font-family: "Orbitron", sans-serif; font-size: 10.5px; font-weight: 700;
+  letter-spacing: 2.2px; color: rgba(150, 220, 255, 0.7);
   display: flex; justify-content: space-between; align-items: baseline;
-  margin: 4px 0 3px; padding-bottom: 5px; border-bottom: 1px solid rgba(140, 200, 255, 0.3);
 }
-.holoWin .nextHead .t {
-  font-family: "Orbitron", "Rajdhani", sans-serif; font-size: 10.5px; font-weight: 700;
-  letter-spacing: 2px; color: #7ee2ff;
+.ghostSpecs .nextHd .d { color: rgba(140, 240, 180, 0.8); font-family: "Rajdhani", sans-serif; font-size: 13.5px; letter-spacing: 0; }
+.ghostSpecs .srow.diff .k { color: rgba(160, 225, 255, 0.68); }
+.ghostSpecs .srow.diff .v { color: rgba(200, 238, 255, 0.95); }
+.ghostSpecs .srow.diff .v::before { content: "\25b8 "; color: rgba(110, 200, 255, 0.75); }
+.ghostSpecs .realLine { color: rgba(190, 220, 255, 0.6); font-size: 12.5px; font-style: italic; margin-top: 5px; }
+.ghostSpecs .upgradeBtn {
+  display: inline-block; margin-top: 18px; padding: 0 0 2px; background: none; border: none;
+  border-bottom: 1px solid rgba(140, 200, 255, 0.5); border-radius: 0;
+  font-family: "Rajdhani", sans-serif; font-size: 16.5px; font-weight: 700; letter-spacing: 1.2px;
+  color: rgba(170, 225, 255, 0.95); cursor: pointer;
 }
-.holoWin .nextHead .delta { color: #8ef0b3; font-weight: 700; font-size: 13px; }
-.holoWin .realLine { color: #9fc8ee; font-size: 12px; margin-top: 6px; }
-.holoWin .upgradeBtn {
-  position: relative; z-index: 1; display: block; width: 100%; margin-top: 11px;
-  font-family: "Rajdhani", sans-serif; font-weight: 700; font-size: 15px;
-  color: #fff; background: linear-gradient(135deg, #1f7ad1, #0d4d8f);
-  border: 1px solid rgba(160, 220, 255, 0.55); border-radius: 8px; padding: 8px 0; cursor: pointer;
-}
-.holoWin .upgradeBtn:disabled { opacity: 0.38; cursor: not-allowed; }
-.holoWin .homeHint { color: #9fc8ee; font-size: 13px; margin-top: 8px; }
+.ghostSpecs .upgradeBtn .price { color: rgba(255, 220, 130, 0.95); }
+.ghostSpecs .upgradeBtn:hover:not(:disabled) { color: #ffffff; border-bottom-color: rgba(190, 230, 255, 0.95); }
+.ghostSpecs .upgradeBtn:disabled { opacity: 0.45; cursor: default; }
+.ghostSpecs .homeHint { color: rgba(200, 220, 245, 0.62); font-size: 13.5px; margin-top: 8px; font-style: italic; }
 
 /* ---------- HUD: token pill + gear menu ---------- */
 #hud {

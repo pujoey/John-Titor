@@ -332,23 +332,22 @@ function showEndingCredits() {
 }
 
 /***************** HOME UPGRADE PANEL ***************/
-/* Center stage (Joey's direction, superseding the left panel): the rotating
-   laptop video plays in the middle of the screen and the spec sheet floats
-   in front of it as a blue holographic window, like his reference photo. */
-function specTable(lvl, other) {
-  var table = document.createElement("table");
-  table.className = "specTable";
+/* Center stage, ghost-text edition (Joey's final pick): the rotating laptop
+   runs at half size in the middle of the screen, and the spec sheet is just
+   text on the left \u2014 no box, ~40% presence, brightening on hover. */
+function specRows(lvl, other) {
+  var wrap = document.createElement("div");
   var otherByLabel = {};
   if (other) other.specs.forEach(function (r) { otherByLabel[r[0]] = r[1]; });
   lvl.specs.forEach(function (r) {
-    var tr = document.createElement("tr");
-    if (other && otherByLabel[r[0]] !== r[1]) tr.className = "diff";
-    var k = document.createElement("td"); k.className = "k"; k.textContent = r[0];
-    var v = document.createElement("td"); v.className = "v"; v.textContent = r[1];
-    tr.appendChild(k); tr.appendChild(v);
-    table.appendChild(tr);
+    var row = document.createElement("div"); row.className = "srow";
+    if (other && otherByLabel[r[0]] !== r[1]) row.classList.add("diff");
+    var k = document.createElement("div"); k.className = "k"; k.textContent = r[0];
+    var v = document.createElement("div"); v.className = "v"; v.textContent = r[1];
+    row.appendChild(k); row.appendChild(v);
+    wrap.appendChild(row);
   });
-  return table;
+  return wrap;
 }
 
 function showHomeOverlay() {
@@ -359,67 +358,31 @@ function showHomeOverlay() {
   var next = HOME_LEVELS[lvlIdx + 1] || null;
 
   var stage = document.createElement("div"); stage.className = "stageWrap";
-  var vid = document.createElement("video");
-  vid.className = "stageVideo";
-  vid.autoplay = true; vid.loop = true; vid.muted = true;
-  vid.setAttribute("playsinline", "");
-  vid.poster = "./images/laptop-stage.webp";
-  // Transparent VP9 WebM first (Chrome/Firefox): the laptop rotates directly
-  // over the room. Safari can't play VP9 alpha, so it falls back to the
-  // dark-studio MP4 below \u2014 same pattern as the cast animations.
-  var srcWebm = document.createElement("source");
-  srcWebm.src = "./images/laptop-rotating-alpha.webm"; srcWebm.type = "video/webm";
-  var srcMp4 = document.createElement("source");
-  srcMp4.src = "./images/laptop-rotating.mp4"; srcMp4.type = "video/mp4";
-  vid.appendChild(srcWebm); vid.appendChild(srcMp4);
-  stage.appendChild(vid);
-
-  var holo = document.createElement("div"); holo.className = "holoWin";
-  var edge = document.createElement("div"); edge.className = "edge";
-  var body = document.createElement("div"); body.className = "body";
-
-  var eyebrow = document.createElement("div"); eyebrow.className = "eyebrow";
-  var ebText = document.createElement("span");
-  ebText.textContent = cur.name.toUpperCase() + " \u00b7 LV" + cur.level + " \u2014 SYSTEM SPECS";
-  var ebX = document.createElement("span"); ebX.className = "x"; ebX.textContent = "\u2715";
-  eyebrow.appendChild(ebText); eyebrow.appendChild(ebX);
-  body.appendChild(eyebrow);
-
-  var rateLine = document.createElement("div"); rateLine.className = "rateLine";
+  var specs = document.createElement("div"); specs.className = "ghostSpecs";
+  var hd = document.createElement("div"); hd.className = "hd";
+  hd.textContent = cur.name.toUpperCase() + " \u00b7 LV" + cur.level;
+  specs.appendChild(hd);
+  var rateLine = document.createElement("div"); rateLine.className = "rate";
   rateLine.textContent = "+" + cur.ratePerSec.toFixed(2) + " tokens/sec \u00b7 real " + cur.real;
-  body.appendChild(rateLine);
-
-  var cols = document.createElement("div"); cols.className = "holoCols";
-  var colA = document.createElement("div"); colA.className = "holoCol";
-  var colAhead = document.createElement("div"); colAhead.className = "nextHead";
-  var cat = document.createElement("div"); cat.className = "t";
-  cat.textContent = "CURRENT";
-  colAhead.appendChild(cat); colA.appendChild(colAhead);
-  colA.appendChild(specTable(cur, null));
-  cols.appendChild(colA);
+  specs.appendChild(rateLine);
+  specs.appendChild(specRows(cur, null));
 
   if (next) {
-    var colB = document.createElement("div"); colB.className = "holoCol";
-    var head = document.createElement("div"); head.className = "nextHead";
-    var ht = document.createElement("div"); ht.className = "t";
+    var head = document.createElement("div"); head.className = "nextHd";
+    var ht = document.createElement("div");
     ht.textContent = "NEXT \u00b7 LV" + next.level + " " + next.name.toUpperCase();
-    var hd = document.createElement("div"); hd.className = "delta";
-    hd.textContent = "+" + (next.ratePerSec - cur.ratePerSec).toFixed(2) + "/sec";
-    head.appendChild(ht); head.appendChild(hd);
-    colB.appendChild(head);
-    colB.appendChild(specTable(next, cur));
+    var hdl = document.createElement("div"); hdl.className = "d";
+    hdl.textContent = "+" + (next.ratePerSec - cur.ratePerSec).toFixed(2) + "/sec";
+    head.appendChild(ht); head.appendChild(hdl);
+    specs.appendChild(head);
+    specs.appendChild(specRows(next, cur));
     var nreal = document.createElement("div"); nreal.className = "realLine";
     nreal.textContent = "Real " + next.real;
-    colB.appendChild(nreal);
-    cols.appendChild(colB);
-  }
-  body.appendChild(cols);
-
-  if (next) {
+    specs.appendChild(nreal);
 
     var btn = document.createElement("button"); btn.type = "button";
     btn.className = "upgradeBtn";
-    btn.textContent = "UPGRADE \u2014 " + next.cost + " TOKENS";
+    btn.innerHTML = "UPGRADE \u25b8 <span class=\"price\">" + next.cost + " TOKENS</span>";
     btn.disabled = Game.state.rp < next.cost;
     btn.addEventListener("click", function (e) {
       e.stopPropagation();
@@ -429,20 +392,18 @@ function showHomeOverlay() {
       showHomeOverlay();
       refreshAvailability();
     });
-    body.appendChild(btn);
+    specs.appendChild(btn);
     if (Game.state.rp < next.cost) {
       var hint = document.createElement("div"); hint.className = "homeHint";
       hint.textContent = "Not enough tokens yet \u2014 keep generating.";
-      body.appendChild(hint);
+      specs.appendChild(hint);
     }
   } else {
     var max = document.createElement("div"); max.className = "homeHint";
     max.textContent = "MAX LEVEL \u2014 the next step up is a facility: the Data Center.";
-    body.appendChild(max);
+    specs.appendChild(max);
   }
-  edge.appendChild(body);
-  holo.appendChild(edge);
-  stage.appendChild(holo);
+  stage.appendChild(specs);
   overlay.appendChild(stage);
   overlay.style.display = "block";
 }
@@ -483,7 +444,13 @@ function buildShop() {
       specBtn.title = "See the spec sheet and upgrade your home rig";
       specBtn.addEventListener("click", function (e) {
         e.stopPropagation();
-        showHomeOverlay();
+        if (overlay.style.display === "block" && overlay.classList.contains("stageMode")) {
+          pauseOverlayVideos();
+          overlay.style.display = "none";
+          overlay.classList.remove("cardMode", "stageMode");
+        } else {
+          showHomeOverlay();
+        }
       });
       el.appendChild(specBtn);
     }
@@ -521,6 +488,25 @@ function buildShop() {
     });
     techGrid.appendChild(el);
     techEls[t.id] = el;
+  });
+}
+
+/***************** LAPTOP CLICKER ***************/
+/* The rotating laptop in the middle of the room IS the token clicker
+   (Joey's call — no more clicking the shop icon). */
+var laptopStage = document.getElementById("laptopStage");
+if (laptopStage) {
+  laptopStage.addEventListener("click", function (e) {
+    Game.clickComputer();
+    var r = laptopStage.getBoundingClientRect();
+    var fx = document.createElement("span");
+    fx.className = "floatPlus";
+    fx.textContent = "+1";
+    fx.style.left = (e.clientX - r.left - 10) + "px";
+    fx.style.top = (e.clientY - r.top - 14) + "px";
+    laptopStage.appendChild(fx);
+    setTimeout(function () { fx.remove(); }, 950);
+    if (!dialog.active) setDialog("(You did some googling on your own computer)", null);
   });
 }
 
