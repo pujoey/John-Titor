@@ -291,6 +291,10 @@ canvas {
 }
 
 #hudPill {
+  width: 308px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: baseline;
   background: rgba(10, 12, 20, 0.72);
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 999px;
@@ -308,7 +312,12 @@ canvas {
   color: #9fd8a8;
   font-weight: 600;
   font-size: 14px;
-  margin-left: 6px;
+  margin-left: auto;
+}
+
+#hudCount {
+  font-variant-numeric: tabular-nums;
+  margin-left: 2px;
 }
 
 #menuBtn {

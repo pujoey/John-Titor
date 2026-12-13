@@ -21,6 +21,7 @@ var charVideo = document.getElementById("charVideo");
 var johnVoice = document.getElementById("johnVoice");
 var hudPill = document.getElementById("hudPill");
 var hudRate = document.getElementById("hudRate");
+var hudCount = document.getElementById("hudCount");
 var menuBtn = document.getElementById("menuBtn");
 var menuPop = document.getElementById("menuPop");
 
@@ -483,10 +484,10 @@ var lastHudText = "";
 function refreshAvailability() {
   var rp = Game.state.rp;
 
-  var hudText = "Tokens: " + rp.toFixed(2) + " ";
+  var hudText = rp.toFixed(2);
   if (hudText !== lastHudText) {
     lastHudText = hudText;
-    hudPill.childNodes[0].textContent = hudText;
+    hudCount.textContent = hudText;
     hudRate.textContent = "+" + Game.state.ratePerSec.toFixed(2) + "/sec";
   }
 
