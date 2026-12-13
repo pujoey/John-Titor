@@ -154,6 +154,13 @@ var overlayAudio = null;
 function stopOverlayAudio() {
   if (overlayAudio) { overlayAudio.pause(); overlayAudio = null; }
 }
+/* Every overlay shower goes through here so mode classes never leak from
+   one card to the next (the left-docked homeMode once dragged the tech
+   card to the left with it). */
+function setOverlayMode() {
+  overlay.classList.remove("titleMode", "cardMode", "techMode", "endMode", "homeMode");
+  for (var i = 0; i < arguments.length; i++) { overlay.classList.add(arguments[i]); }
+}
 
 /***************** BACKGROUND MUSIC ***************/
 /* The game's one music track (openingMenu.wav, ~48s) loops as BGM. Browsers
@@ -185,8 +192,7 @@ overlay.addEventListener("click", function () {
 });
 
 function showTechOverlay(tech) {
-  overlay.classList.remove("titleMode");
-  overlay.classList.add("cardMode", "techMode");
+  setOverlayMode("cardMode", "techMode");
   overlay.innerHTML = "";
   var cols = document.createElement("div"); cols.className = "cols";
   var tile = document.createElement("div"); tile.className = "iconTile";
@@ -220,7 +226,7 @@ function showTechOverlay(tech) {
 
 /***************** SAVE CODE (generate / read back) ***************/
 function showSaveCodePanel(mode) {
-  overlay.classList.remove("titleMode");
+  setOverlayMode();
   overlay.innerHTML = "";
   var h = document.createElement("h3");
   var ta = document.createElement("textarea");
@@ -265,8 +271,7 @@ function fmtRunTime(ms) {
 }
 
 function showEndingCredits() {
-  overlay.classList.remove("titleMode");
-  overlay.classList.add("cardMode", "endMode");
+  setOverlayMode("cardMode", "endMode");
   overlay.innerHTML = "";
   var art = document.createElement("div"); art.className = "art";
   var eyebrow = document.createElement("div"); eyebrow.className = "eyebrow";
@@ -339,8 +344,7 @@ function specTable(lvl, other) {
 }
 
 function showHomeOverlay() {
-  overlay.classList.remove("titleMode", "techMode", "endMode");
-  overlay.classList.add("cardMode", "homeMode");
+  setOverlayMode("cardMode", "homeMode");
   overlay.innerHTML = "";
   var lvlIdx = Math.min(Game.state.homeLevel || 1, HOME_LEVELS.length) - 1;
   var cur = HOME_LEVELS[lvlIdx];
@@ -508,9 +512,16 @@ function refreshAvailability() {
     }
     if (f.id === "computer") {
       var hl = HOME_LEVELS[Math.min(Game.state.homeLevel || 1, HOME_LEVELS.length) - 1];
+      // The laptop is always active: give it the live "can" treatment (it
+      // used to keep makeShopItem's dimmed "cant" class forever) and keep
+      // its name, rate AND hover description tracking the current level.
+      el.className = "shopItem can hasSpecs";
       el.querySelector(".nm").textContent = hl.name;
       el.querySelector(".sub").textContent = "Home rig \u00b7 Lv" + hl.level + " \u00b7 click: +1 token";
       el._costEl.textContent = "+" + hl.ratePerSec.toFixed(2) + "/sec";
+      el.title = "Name: " + hl.name + "\nHome rig \u00b7 Lv" + hl.level +
+        "\nToken Generation: +" + hl.ratePerSec.toFixed(2) + "/sec" +
+        "\nClick: +1 token \u00b7 SPECS: view specs / upgrade";
     } else if (owned) {
       el.className = "shopItem owned";
       el._costEl.textContent = "OWNED";
@@ -584,7 +595,7 @@ function boot(offlineEarned) {
   var fresh = Game.state.scenesSeen.length === 0 && Game.state.techsResearched.length === 0 &&
     Game.state.facilitiesOwned.length <= 1;
   if (fresh) {
-    overlay.classList.add("titleMode");
+    setOverlayMode("titleMode");
     overlay.style.display = "block";
     document.body.classList.add("titleUp"); // hide HUD/shop/dialog behind the title
   } else {
