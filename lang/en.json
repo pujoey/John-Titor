@@ -134,5 +134,9 @@
  "ui.tokens": "Tokens:",
  "load.placeholder": "Paste your JT1-... save code here",
  "shop.clickLine": "Click: +1 token · UPGRADE: next home-rig level",
- "shop.done": "DONE"
+ "shop.done": "DONE",
+ "ui.gameTitle": "John Titor",
+ "ui.subtitle": "THE TIME TRAVELER",
+ "ui.docTitle": "John Titor: The Time Traveler",
+ "ui.docCounter": " Tokens generated"
 }

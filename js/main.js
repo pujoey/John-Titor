@@ -111,7 +111,7 @@ function render() {
   }
   // Token HUD lives in the DOM (#hudPill, updated by script.js) since the
   // 2026-12 UI redesign; the canvas only paints the background now.
-  document.title = state.rp.toFixed(2) + " Tokens generated";
+  document.title = state.rp.toFixed(2) + tr("ui.docCounter");
 }
 
 /***************** MAIN LOOP ***************/

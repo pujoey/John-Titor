@@ -659,6 +659,7 @@ function refreshShopTexts() {
   });
 }
 function relocalize() {
+  document.title = tr("ui.docTitle");
   document.querySelectorAll("[data-i18n]").forEach(function (el) {
     el.textContent = tr(el.getAttribute("data-i18n"));
   });
@@ -677,7 +678,10 @@ function relocalize() {
 }
 window.onLanguageChanged = relocalize;
 document.querySelectorAll(".langBtn").forEach(function (b) {
-  b.addEventListener("click", function () { I18N.setLang(b.getAttribute("data-lang")); });
+  b.addEventListener("click", function (e) {
+    e.stopPropagation(); // picking a language must not dismiss the title card
+    I18N.setLang(b.getAttribute("data-lang"));
+  });
 });
 
 /***************** GEAR MENU ***************/

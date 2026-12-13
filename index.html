@@ -23,11 +23,12 @@
 			</div>
 		 	<div class="overlay">
 		 		<img src="./images/titlelogo.png" alt="">
-		 		<h3>John Titor</h3>
-		 		<div class="titleSub">THE TIME TRAVELER</div>
+		 		<h3 data-i18n="ui.gameTitle">John Titor</h3>
+		 		<div class="titleSub" data-i18n="ui.subtitle">THE TIME TRAVELER</div>
 		 		<div class="titleRule"></div>
 		 		<p class="titleTag" data-i18n="ui.titleTag">A time-travel idle story — generate tokens, fund the research, and decide whether John Titor is a traveler… or a hoax.</p>
 		 		<p class="titleBegin" data-i18n="ui.clickToBegin">— CLICK TO BEGIN —</p>
+		 		<div class="titleLang"><button type="button" class="langBtn" data-lang="en">English</button><button type="button" class="langBtn" data-lang="zh-TW">繁體中文</button></div>
 		 	</div>
 			<div id="hud">
 				<div id="hudPill"><span data-i18n="ui.tokens">Tokens:</span> <span id="hudCount">0.00</span><small id="hudRate">+0.00/sec</small></div>
@@ -36,10 +37,6 @@
 					<button id="saveCodeBtn" type="button" data-i18n="menu.saveCode">Save code</button>
 					<button id="loadCodeBtn" type="button" data-i18n="menu.loadCode">Enter code</button>
 					<button id="resetSave" type="button" data-i18n="menu.resetSave">Reset save</button>
-					<div class="menuSep"></div>
-					<div class="menuLabel" data-i18n="ui.language">Language</div>
-					<button type="button" class="langBtn" data-lang="en">English</button>
-					<button type="button" class="langBtn" data-lang="zh-TW">繁體中文</button>
 				</div>
 			</div>
 			<div id="homeSpecs" class="ghostSpecs"></div>

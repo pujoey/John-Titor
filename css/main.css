@@ -367,7 +367,19 @@ body.titleUp #homeSpecs { display: none; }
   padding: 4px 10px 2px; font-size: 11px; letter-spacing: 1.5px;
   color: rgba(210, 225, 255, 0.55); text-transform: uppercase;
 }
-#menuPop .langBtn.active { color: #ffd76a; background: rgba(255, 215, 106, 0.10); }
+.titleLang { display: flex; gap: 8px; justify-content: center; margin-top: 16px; }
+.titleLang .langBtn {
+  padding: 5px 14px; border-radius: 999px; cursor: pointer;
+  background: rgba(255, 255, 255, 0.06); color: #cfd8ff;
+  border: 1px solid rgba(160, 140, 255, 0.35);
+  font-family: "Rajdhani", "Noto Sans TC", "Noto Sans SC", sans-serif;
+  font-size: 13.5px; font-weight: 600; letter-spacing: 0.5px;
+}
+.titleLang .langBtn:hover { background: rgba(255, 255, 255, 0.12); }
+.titleLang .langBtn.active {
+  color: #ffd76a; border-color: rgba(255, 215, 106, 0.65);
+  background: rgba(255, 215, 106, 0.10);
+}
 
 /* ---------- Shop panel ---------- */
 #shop {
