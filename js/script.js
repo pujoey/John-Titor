@@ -27,6 +27,12 @@ var menuPop = document.getElementById("menuPop");
 var dialog = { sceneId: null, lines: [], index: 0, active: false };
 var facilityEls = {}; // id -> item element
 var techEls = {};
+// Progressive reveal (Joey, 2026-12-12): shop items stay hidden until they
+// become available (owned / researched / affordable). Once revealed in a
+// session an item stays visible even if the balance later drops below cost.
+var revealedFac = {};
+var revealedTech = {};
+var researchHeader = document.querySelector("#shop h4.shopSecond");
 var pendingScene = null;
 
 /***************** PORTRAIT ***************/
@@ -82,9 +88,15 @@ function stripSpeakerPrefix(text, charId) {
 function setDialog(text, charId) {
   var isNarration = !text || text.charAt(0) === "(";
   dialogText.textContent = text || "";
+  // Speech-bubble dialog: tail only when a character is speaking, and the
+  // bubble hides entirely when there is nothing to say (post-intro).
+  dialogBox.classList.toggle("narration", !charId || isNarration);
+  dialogBox.classList.remove("tint-john", "tint-amelia", "tint-you");
+  dialogBox.classList.add("tint-" + (charId || "you"));
+  var introDone = Game.state.scenesSeen.indexOf("intro") !== -1;
+  dialogBox.style.display = (text || !introDone) ? "block" : "none";
   if (charId && CHARACTERS[charId] && !isNarration) {
     nameplate.textContent = CHARACTERS[charId].name.toUpperCase();
-    nameplate.className = "char-" + charId;
     nameplate.style.display = "block";
   } else {
     nameplate.style.display = "none";
@@ -119,6 +131,7 @@ function endScene() {
 
 dialogBox.addEventListener("click", function () {
   overlay.style.display = "none";
+  overlay.classList.remove("cardMode", "techMode", "endMode");
   stopOverlayAudio();
   if (pendingScene && !dialog.active) {
     var s = pendingScene; pendingScene = null;
@@ -140,18 +153,40 @@ function stopOverlayAudio() {
   if (overlayAudio) { overlayAudio.pause(); overlayAudio = null; }
 }
 overlay.addEventListener("click", function () {
+  var wasTitle = overlay.classList.contains("titleMode");
   overlay.style.display = "none";
+  overlay.classList.remove("titleMode", "cardMode", "techMode", "endMode");
   stopOverlayAudio();
+  if (wasTitle && Game.state.scenesSeen.indexOf("intro") === -1) { playScene("intro"); }
 });
 
 function showTechOverlay(tech) {
+  overlay.classList.remove("titleMode");
+  overlay.classList.add("cardMode", "techMode");
   overlay.innerHTML = "";
-  var img = document.createElement("img");
-  img.src = tech.icon; img.style.width = "50%";
+  var cols = document.createElement("div"); cols.className = "cols";
+  var tile = document.createElement("div"); tile.className = "iconTile";
+  var img = document.createElement("img"); img.src = tech.icon; img.alt = "";
+  var stamp = document.createElement("div"); stamp.className = "stamp"; stamp.textContent = "RESEARCHED";
+  tile.appendChild(img); tile.appendChild(stamp);
+  var body = document.createElement("div");
   var h = document.createElement("h3"); h.textContent = tech.name;
-  var p = document.createElement("p");
-  p.innerHTML = "<i>Token generation: +" + tech.ratePerSec.toFixed(2) + "/sec</i><br><br>" + tech.description;
-  overlay.appendChild(img); overlay.appendChild(h); overlay.appendChild(p);
+  var badges = document.createElement("div"); badges.className = "badges";
+  var b1 = document.createElement("span"); b1.className = "badge track";
+  b1.textContent = tech.track.toUpperCase() + " TRACK";
+  var b2 = document.createElement("span"); b2.className = "badge rate";
+  b2.textContent = "+" + tech.ratePerSec.toFixed(2) + " TOKENS / SEC";
+  badges.appendChild(b1); badges.appendChild(b2);
+  var lore = document.createElement("p"); lore.className = "lore"; lore.innerHTML = tech.description;
+  body.appendChild(h); body.appendChild(badges); body.appendChild(lore);
+  cols.appendChild(tile); cols.appendChild(body);
+  var foot = document.createElement("div"); foot.className = "foot";
+  var paid = document.createElement("div"); paid.className = "paid";
+  paid.textContent = "\u2713 " + tech.cost + " TOKENS SPENT";
+  var close = document.createElement("div"); close.className = "close";
+  close.textContent = "CLICK ANYWHERE TO CLOSE";
+  foot.appendChild(paid); foot.appendChild(close);
+  overlay.appendChild(cols); overlay.appendChild(foot);
   if (tech.voice) {
     overlayAudio = new Audio(tech.voice);
     overlayAudio.play().catch(function () { });
@@ -161,6 +196,7 @@ function showTechOverlay(tech) {
 
 /***************** SAVE CODE (generate / read back) ***************/
 function showSaveCodePanel(mode) {
+  overlay.classList.remove("titleMode");
   overlay.innerHTML = "";
   var h = document.createElement("h3");
   var ta = document.createElement("textarea");
@@ -198,15 +234,56 @@ function showSaveCodePanel(mode) {
   }
 }
 
+function fmtRunTime(ms) {
+  var mins = Math.max(1, Math.round(ms / 60000));
+  if (mins < 60) return mins + " MIN";
+  return Math.floor(mins / 60) + "H " + (mins % 60) + "M";
+}
+
 function showEndingCredits() {
+  overlay.classList.remove("titleMode");
+  overlay.classList.add("cardMode", "endMode");
   overlay.innerHTML = "";
-  var img = document.createElement("img");
-  img.src = "./images/timetravelending.png"; img.style.width = "90%";
-  var h = document.createElement("h3");
-  h.innerHTML = "<br><br>Thanks for playing <br><br>John Titor: The Time Traveler";
-  var p = document.createElement("p");
-  p.innerHTML = "<br><br>Game Made by: Joey Lin";
-  overlay.appendChild(img); overlay.appendChild(h); overlay.appendChild(p);
+  var art = document.createElement("div"); art.className = "art";
+  var eyebrow = document.createElement("div"); eyebrow.className = "eyebrow";
+  eyebrow.textContent = "TIME TRAVEL ENDING";
+  var h = document.createElement("h3"); h.textContent = "THE TIME MACHINE WORKS";
+  var sub = document.createElement("p"); sub.className = "sub";
+  sub.textContent = "You followed John's blueprint all the way \u2014 and the C204 sings. Somewhere up the worldline, 2036 is waiting.";
+  var stats = document.createElement("div"); stats.className = "stats";
+  var started = Game.state.runStartedAt || Date.now();
+  var cells = [
+    [Math.floor(Game.state.rp).toLocaleString("en-US"), "TOKENS"],
+    [Game.state.techsResearched.length + " / " + TECHS.length, "RESEARCH"],
+    [Game.state.facilitiesOwned.length + " / " + FACILITIES.length, "FACILITIES"],
+    [fmtRunTime(Date.now() - started), "RUN TIME"]
+  ];
+  cells.forEach(function (c) {
+    var d = document.createElement("div"); d.className = "stat";
+    var b = document.createElement("b"); b.textContent = c[0];
+    var sp = document.createElement("span"); sp.textContent = c[1];
+    d.appendChild(b); d.appendChild(sp); stats.appendChild(d);
+  });
+  var actions = document.createElement("div"); actions.className = "actions";
+  var keep = document.createElement("button"); keep.type = "button";
+  keep.className = "keep"; keep.textContent = "Keep playing";
+  keep.addEventListener("click", function (e) {
+    e.stopPropagation();
+    overlay.style.display = "none";
+    overlay.classList.remove("cardMode", "endMode");
+  });
+  var again = document.createElement("button"); again.type = "button";
+  again.className = "again"; again.textContent = "New game \u2014 chase the Hoax";
+  again.addEventListener("click", function (e) {
+    e.stopPropagation();
+    Game.resetGame();
+  });
+  actions.appendChild(keep); actions.appendChild(again);
+  var credits = document.createElement("p"); credits.className = "credits";
+  credits.textContent = "John Titor: The Time Traveler \u00b7 Game made by: Joey Lin";
+  overlay.appendChild(art); overlay.appendChild(eyebrow); overlay.appendChild(h);
+  overlay.appendChild(sub); overlay.appendChild(stats); overlay.appendChild(actions);
+  overlay.appendChild(credits);
   overlay.style.display = "block";
   Game.state.ended = true;
   Game.saveGame();
@@ -292,7 +369,19 @@ function refreshAvailability() {
   FACILITIES.forEach(function (f) {
     var el = facilityEls[f.id];
     if (!el) return;
-    if (f.id === "computer" || Game.state.facilitiesOwned.indexOf(f.id) !== -1) {
+    var owned = f.id === "computer" || Game.state.facilitiesOwned.indexOf(f.id) !== -1;
+    var facJustRevealed = false;
+    if (owned || rp >= f.cost) {
+      if (!revealedFac[f.id]) {
+        revealedFac[f.id] = true;
+        el.style.display = "";
+        facJustRevealed = !owned;
+      }
+    } else if (!revealedFac[f.id]) {
+      el.style.display = "none";
+      return;
+    }
+    if (owned) {
       el.className = "shopItem owned";
       el._costEl.textContent = "OWNED";
     } else if (rp >= f.cost) {
@@ -302,12 +391,27 @@ function refreshAvailability() {
       el.className = "shopItem cant";
       el._costEl.innerHTML = f.cost + "<small>tokens</small>";
     }
+    if (facJustRevealed) el.classList.add("justRevealed");
   });
 
+  var anyTechVisible = false;
   TECHS.forEach(function (t) {
     var el = techEls[t.id];
     if (!el) return;
-    if (Game.state.techsResearched.indexOf(t.id) !== -1) {
+    var done = Game.state.techsResearched.indexOf(t.id) !== -1;
+    var techJustRevealed = false;
+    if (done || rp >= t.cost) {
+      if (!revealedTech[t.id]) {
+        revealedTech[t.id] = true;
+        el.style.display = "";
+        techJustRevealed = !done;
+      }
+    } else if (!revealedTech[t.id]) {
+      el.style.display = "none";
+      return;
+    }
+    anyTechVisible = true;
+    if (done) {
       el.className = "shopItem done";
       el._costEl.textContent = "DONE";
     } else if (rp >= t.cost) {
@@ -317,7 +421,9 @@ function refreshAvailability() {
       el.className = "shopItem cant";
       el._costEl.textContent = t.cost;
     }
+    if (techJustRevealed) el.classList.add("justRevealed");
   });
+  if (researchHeader) researchHeader.style.display = anyTechVisible ? "" : "none";
 }
 
 /***************** GEAR MENU ***************/
@@ -335,7 +441,24 @@ menuPop.addEventListener("click", function () {
 /***************** BOOT ***************/
 function boot(offlineEarned) {
   buildShop();
-  overlay.style.display = "block"; // title card, dismissed by the first dialog click
+  // Items already owned / researched count as revealed from the start.
+  FACILITIES.forEach(function (f) {
+    if (f.id === "computer" || Game.state.facilitiesOwned.indexOf(f.id) !== -1) revealedFac[f.id] = true;
+  });
+  TECHS.forEach(function (t) {
+    if (Game.state.techsResearched.indexOf(t.id) !== -1) revealedTech[t.id] = true;
+  });
+  refreshAvailability();
+  // Title card only on a brand-new game (fresh save / right after a reset) —
+  // not on every refresh of an in-progress game.
+  var fresh = Game.state.scenesSeen.length === 0 && Game.state.techsResearched.length === 0 &&
+    Game.state.facilitiesOwned.length <= 1;
+  if (fresh) {
+    overlay.classList.add("titleMode");
+    overlay.style.display = "block";
+  } else {
+    overlay.style.display = "none";
+  }
   if (offlineEarned > 0 && !dialog.active) {
     setDialog("(While you were away, your compute generated " +
       offlineEarned.toFixed(2) + " tokens.) Click to continue.", null);

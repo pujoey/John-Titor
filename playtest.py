@@ -38,11 +38,17 @@ with sync_playwright() as p:
     page.wait_for_timeout(2500)
     step("boot", game_type=js(page, "() => typeof window.Game"),
          dialog=page.inner_text("#dialogBox")[:80])
+    vis0 = page.evaluate("() => Array.from(document.querySelectorAll('#shop .shopItem')).filter(e => e.style.display !== 'none').length")
+    tot0 = page.evaluate("() => document.querySelectorAll('#shop .shopItem').length")
+    ttl0 = page.evaluate("() => document.querySelector('.overlay').className + '/' + document.querySelector('.overlay').style.display")
+    step("reveal_at_start", items_total=tot0, items_visible=vis0, only_starter_visible=(vis0 == 1), title_card=ttl0)
     page.screenshot(path=f"{OUT}/01-title.png")
 
+    page.click(".overlay")  # title card: click to begin (starts the intro)
+    page.wait_for_timeout(500)
     texts = []
     for i in range(16):
-        t = page.inner_text("#dialogBox").strip()
+        t = page.inner_text("#dialogText").strip()
         if t and (not texts or texts[-1] != t):
             texts.append(t[:90])
         page.click("#dialogBox")
@@ -107,7 +113,8 @@ with sync_playwright() as p:
     page.wait_for_timeout(2500)
     after_reset = js(page, "() => ({rp: Game.state.rp, rate: Game.state.ratePerSec, owned: Game.state.facilitiesOwned, techs: Game.state.techsResearched, scenes: Game.state.scenesSeen})")
     stored = page.evaluate("() => localStorage.getItem('johnTitorPhase0SaveV1')")
-    step("reset_save", state=after_reset,
+    title_after_reset = page.evaluate("() => document.querySelector('.overlay').className")
+    step("reset_save", title_card_back=("titleMode" in str(title_after_reset)), state=after_reset,
          cleared=(after_reset["rp"] < 1 and after_reset["rate"] == 0 and after_reset["techs"] == [] and after_reset["scenes"] == []),
          stored_rp=(json.loads(stored)["rp"] if stored else None))
     browser.close()

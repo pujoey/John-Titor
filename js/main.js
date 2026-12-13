@@ -18,7 +18,8 @@ var state = {
   scenesSeen: [],         // scene ids already played
   currentBgId: "computer",
   ended: false,
-  savedAt: 0
+  savedAt: 0,
+  runStartedAt: 0 // set on first boot of a fresh run; drives the ending card's RUN TIME stat
 };
 
 function facilityById(id) { return FACILITIES.find(function (f) { return f.id === id; }); }
@@ -199,6 +200,7 @@ window.Game = {
 /***************** BOOT ***************/
 resizeGame();
 var offlineEarned = loadGame();
+if (!state.runStartedAt) { state.runStartedAt = Date.now(); }
 setBackground(facilityById(state.currentBgId) || FACILITIES[0]);
 requestAnimationFrame(mainLoop);
 if (window.GameUI) window.GameUI.boot(offlineEarned);

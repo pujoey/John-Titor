@@ -265,3 +265,11 @@ Joey 在 GitHub Pages 实际试玩后点名三处：① 人物图与对话框设
 - **存档菜单**：三个按钮收进左上 HUD 的 ⚙ 齿轮弹出菜单；Tokens 改为 DOM 药丸 HUD（canvas 不再画字）；存档码面板改为居中弹窗（overlay 统一 modal 样式，标题卡/科技卡/结局卡共用）。
 - 设施显示名同步 AI 化：computer → **AI Laptop**、lab → **Data Center**、timeMachine → **Time Machine**（id 不变，旧存档兼容）。
 - 验收：playtest.py 全流程复跑通过（齿轮菜单开合、存档码往返、购买/守卫、reload 持久化），零 console/page error。待办 5（购买区改版）与待办 7（UI 美化）第一轮结案；spec 框（§5.2 UI 定案）仍并入 Phase 1 设施线施工时做。
+
+### UI round 2 (2026-12-12, evening — implemented & pushed)
+- Fonts: Orbitron (display) + Rajdhani (UI). Title card redesigned; shows only on a fresh game.
+- Shop: progressive reveal — items appear when affordable/owned, with a gold pulse; RESEARCH header waits for its first tech.
+- Dialog: HOLO panel after Joey's reference photo (TV sci-fi UI) — translucent glass, glowing cut-corner edge, diamond marker, slatted side rail, scanlines. Per-speaker tint: John purple / Amelia teal / You blue. Panel hides when there's nothing to say. (Bubble design C was built first, then superseded by the holo the same evening.)
+- Tech card: horizontal layout (icon tile + RESEARCHED stamp, track/rate badges, capped lore, cost footer) — can no longer overlap the dialog.
+- Ending card: art header, ending eyebrow, run stats (tokens / research / facilities / run time via state.runStartedAt), Keep playing / New game buttons.
+- BUG FIX (Joey's report): univ.mp3 + tech3.mp3 (and preventively all 7 tech voices) re-encoded — the 2015 rips carried encoding glitches Chrome rejects with MEDIA_ERR_DECODE (error 3) before playing a frame; ffmpeg tolerated them. Verified in-browser: all tech voices now reach 'playing'.

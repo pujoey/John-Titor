@@ -1,6 +1,6 @@
 body {
   background-color: black;
-  font-family: "Avenir Next", "Segoe UI", Helvetica, Arial, sans-serif;
+  font-family: "Rajdhani", "Avenir Next", "Segoe UI", Helvetica, Arial, sans-serif;
   margin: 0;
 }
 
@@ -35,11 +35,11 @@ canvas {
   display: none;
   position: absolute;
   left: 50%;
-  top: 50%;
+  top: 42%;
   transform: translate(-50%, -50%);
   z-index: 20;
   width: min(480px, 92%);
-  max-height: 84%;
+  max-height: 64%;
   overflow: auto;
   background: rgba(14, 17, 28, 0.97);
   border: 1px solid rgba(255, 255, 255, 0.16);
@@ -68,6 +68,73 @@ canvas {
   display: block;
   margin: 0 auto;
   max-width: 100%;
+  max-height: 180px;
+  object-fit: contain;
+}
+
+/* ---------- Title card (boot overlay) ---------- */
+.overlay.titleMode {
+  text-align: center;
+  padding: 34px 40px 28px;
+  background: radial-gradient(120% 130% at 50% 0%, rgba(38, 30, 74, 0.97), rgba(10, 12, 22, 0.98));
+  border-color: rgba(157, 124, 255, 0.35);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.7), 0 0 44px rgba(109, 59, 209, 0.22);
+}
+
+.overlay.titleMode img {
+  max-height: 128px;
+  filter: drop-shadow(0 6px 22px rgba(157, 124, 255, 0.35));
+}
+
+.overlay.titleMode h3 {
+  font-family: "Orbitron", "Rajdhani", sans-serif;
+  font-weight: 900;
+  font-size: 44px;
+  letter-spacing: 3px;
+  margin: 18px 0 2px;
+  background: linear-gradient(180deg, #ffffff, #b9a5ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.titleSub {
+  font-family: "Orbitron", "Rajdhani", sans-serif;
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: 9px;
+  color: #ffd76a;
+  margin-left: 9px; /* balance the letter-spacing */
+}
+
+.titleRule {
+  width: 64%;
+  height: 1px;
+  margin: 18px auto 14px;
+  background: linear-gradient(90deg, transparent, rgba(157, 124, 255, 0.65), transparent);
+}
+
+.titleTag {
+  color: #aab4c8 !important;
+  font-size: 15.5px !important;
+  line-height: 1.5;
+  max-width: 340px;
+  margin: 0 auto !important;
+}
+
+.titleBegin {
+  margin-top: 22px !important;
+  font-family: "Orbitron", "Rajdhani", sans-serif;
+  font-size: 13px !important;
+  font-weight: 700;
+  letter-spacing: 4px;
+  color: #e8ecf4 !important;
+  animation: blinkBegin 1.6s ease-in-out infinite;
+}
+
+@keyframes blinkBegin {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
 }
 
 .overlay textarea {
@@ -91,6 +158,56 @@ canvas {
   cursor: pointer;
 }
 
+/* ---------- Tech card + ending card (approved mockups, 2026-12-12) ---------- */
+.overlay.cardMode {
+  background: radial-gradient(130% 140% at 50% 0%, rgba(30, 24, 58, 0.97), rgba(10, 12, 22, 0.98));
+  border-color: rgba(157, 124, 255, 0.38);
+  box-shadow: 0 26px 70px rgba(0, 0, 0, 0.65), 0 0 44px rgba(109, 59, 209, 0.18);
+}
+
+.overlay.techMode { width: min(600px, 94%); padding: 24px 26px 18px; }
+.overlay.techMode .cols { display: flex; gap: 20px; }
+.overlay.techMode .iconTile {
+  flex: none; width: 128px; height: 128px; border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(157, 124, 255, 0.35);
+  display: flex; align-items: center; justify-content: center; position: relative;
+}
+.overlay.techMode .iconTile img { width: 96px; height: 96px; max-height: none; object-fit: contain; }
+.overlay.techMode .stamp {
+  position: absolute; left: 50%; bottom: -11px; transform: translateX(-50%) rotate(-4deg);
+  background: linear-gradient(135deg, #0f766e, #134e4a); color: #d9fff5;
+  font-family: "Orbitron", "Rajdhani", sans-serif; font-size: 10.5px; font-weight: 700;
+  letter-spacing: 1.6px; padding: 4px 10px; border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.35); white-space: nowrap;
+}
+.overlay.techMode h3 { text-align: left; font-family: "Orbitron", "Rajdhani", sans-serif; font-weight: 700; font-size: 24px; letter-spacing: 0.6px; margin: 0; }
+.overlay.techMode .badges { display: flex; gap: 8px; margin: 9px 0 8px; }
+.overlay.techMode .badge { font-size: 12.5px; font-weight: 700; letter-spacing: 1.4px; padding: 4px 11px; border-radius: 999px; }
+.overlay.techMode .badge.track { background: rgba(109, 59, 209, 0.25); color: #cdb9ff; border: 1px solid rgba(157, 124, 255, 0.5); }
+.overlay.techMode .badge.rate { background: rgba(255, 215, 106, 0.12); color: #ffd76a; border: 1px solid rgba(255, 215, 106, 0.4); }
+.overlay.techMode .lore { text-align: left; color: #c3cbdb; font-size: 16.5px; line-height: 1.5; max-height: 118px; overflow: auto; padding: 0; margin: 0; }
+.overlay.techMode .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 11px; }
+.overlay.techMode .paid { color: #9fd8a8; font-weight: 700; font-size: 15px; }
+.overlay.techMode .close { color: #77839b; font-size: 11.5px; letter-spacing: 1.6px; }
+
+.overlay.endMode { width: min(560px, 94%); max-height: 82%; top: 47%; padding: 0 0 22px; overflow: hidden auto; text-align: center; }
+.overlay.endMode .art { height: 216px; background: url("../images/timetravelending.png") center/cover no-repeat; border-bottom: 1px solid rgba(157, 124, 255, 0.35); }
+.overlay.endMode .eyebrow { margin-top: 20px; font-family: "Orbitron", "Rajdhani", sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 5px; color: #ffd76a; }
+.overlay.endMode h3 {
+  font-family: "Orbitron", "Rajdhani", sans-serif; font-weight: 900; font-size: 33px; letter-spacing: 1.5px; margin: 8px 30px 4px;
+  background: linear-gradient(180deg, #ffffff, #b9a5ff); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.overlay.endMode .sub { color: #aab4c8; font-size: 16.5px; margin: 0 44px; line-height: 1.45; padding: 0; }
+.overlay.endMode .stats { display: flex; justify-content: center; gap: 14px; margin: 20px 30px 4px; }
+.overlay.endMode .stat { flex: 1; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 10px 4px 8px; }
+.overlay.endMode .stat b { display: block; font-family: "Orbitron", "Rajdhani", sans-serif; font-size: 19px; color: #fff; }
+.overlay.endMode .stat span { font-size: 11.5px; letter-spacing: 1.6px; color: #8fa3c8; font-weight: 700; }
+.overlay.endMode .actions { display: flex; gap: 10px; margin: 16px 30px 0; }
+.overlay.endMode .actions button { flex: 1; padding: 10px 0; border-radius: 10px; font-weight: 700; font-size: 15px; cursor: pointer; }
+.overlay.endMode .actions .keep { background: linear-gradient(135deg, #6d3bd1, #43228a); color: #fff; border: 1px solid rgba(255, 255, 255, 0.25); }
+.overlay.endMode .actions .again { background: rgba(255, 255, 255, 0.06); color: #e8ecf4; border: 1px solid rgba(255, 255, 255, 0.18); }
+.overlay.endMode .credits { margin-top: 16px; color: #77839b; font-size: 14px; }
+
 /* ---------- HUD: token pill + gear menu ---------- */
 #hud {
   position: absolute;
@@ -108,9 +225,10 @@ canvas {
   border-radius: 999px;
   padding: 8px 16px;
   color: #fff;
-  font-size: 19px;
-  font-weight: 600;
-  letter-spacing: 0.3px;
+  font-family: "Orbitron", "Rajdhani", sans-serif;
+  font-size: 16.5px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
   backdrop-filter: blur(6px);
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
 }
@@ -250,6 +368,13 @@ canvas {
 
 .shopItem.can:hover { background: rgba(255, 215, 106, 0.1); }
 
+.shopItem.justRevealed { animation: revealPulse 1.4s ease-out 2; }
+
+@keyframes revealPulse {
+  0% { box-shadow: 0 0 0 0 rgba(255, 215, 106, 0.55); }
+  100% { box-shadow: 0 0 0 14px rgba(255, 215, 106, 0); }
+}
+
 #techGrid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -274,9 +399,9 @@ canvas {
   display: none;
   position: absolute;
   left: 26px;
-  bottom: 19.5%;
+  bottom: 9%;
   width: 264px;
-  height: 46%;
+  height: 50%;
   z-index: 5;
   filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.55));
   -webkit-mask-image: linear-gradient(to bottom, #000 88%, transparent 99%);
@@ -292,60 +417,128 @@ canvas {
   object-position: bottom center;
 }
 
-/* ---------- Dialog panel ---------- */
+/* ---------- Dialog: holo panel (Joey's reference photo, 2026-12-12) ----------
+   Translucent glowing panel, cut corners, diamond marker, slatted side rail.
+   Per-speaker tint via .tint-john (purple) / .tint-amelia (teal) / .tint-you (blue). */
 #dialogBox {
+  --edgeA: #a8e2ff; --edgeB: #008cff; --glow: rgba(0, 170, 255, 0.45);
+  --bodyA: rgba(24, 110, 205, 0.34); --bodyB: rgba(6, 38, 92, 0.46);
+  --name: #bdeaff;
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 21%;
-  min-height: 132px;
+  left: 302px;
+  bottom: 30%;
+  width: min(600px, calc(100% - 590px));
+  min-width: 320px;
   z-index: 10;
-  background: linear-gradient(to bottom, rgba(8, 10, 18, 0.84), rgba(8, 10, 18, 0.95));
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(8px);
-  padding: 30px 292px 18px 306px;
   cursor: pointer;
   box-sizing: border-box;
+  filter: drop-shadow(0 0 14px var(--glow)) drop-shadow(0 14px 28px rgba(0, 0, 0, 0.45));
 }
+
+#dialogBox.tint-john   { --edgeA: #d9bcff; --edgeB: #7b2ff7; --glow: rgba(150, 80, 255, 0.5);
+                         --bodyA: rgba(109, 59, 209, 0.36); --bodyB: rgba(38, 12, 84, 0.5); --name: #e2ccff; }
+#dialogBox.tint-amelia { --edgeA: #a7f3ea; --edgeB: #0d9488; --glow: rgba(20, 184, 166, 0.45);
+                         --bodyA: rgba(15, 118, 110, 0.36); --bodyB: rgba(6, 52, 48, 0.5); --name: #b8fff2; }
+#dialogBox.tint-you    { --edgeA: #a8e2ff; --edgeB: #008cff; --glow: rgba(0, 170, 255, 0.45);
+                         --bodyA: rgba(24, 110, 205, 0.34); --bodyB: rgba(6, 38, 92, 0.46); --name: #bdeaff; }
+
+#dialogBox .holoEdge {
+  background: linear-gradient(150deg, var(--edgeA), var(--edgeB) 55%, var(--edgeA));
+  padding: 1.5px;
+  clip-path: polygon(22px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%, 0 22px);
+}
+
+#dialogBox .holoBody {
+  position: relative;
+  display: flex;
+  background: linear-gradient(155deg, var(--bodyA), var(--bodyB) 60%, var(--bodyA));
+  padding: 26px 10px 32px 28px;
+  clip-path: polygon(22px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%, 0 22px);
+}
+
+#dialogBox .holoBody::after {
+  content: "";
+  position: absolute; inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 0 1px, transparent 1px 4px);
+}
+
+#diamond {
+  position: absolute;
+  z-index: 2;
+  top: -15px;
+  left: 17px;
+  width: 30px;
+  height: 30px;
+  transform: rotate(45deg);
+  background: linear-gradient(150deg, var(--edgeA), var(--edgeB));
+  box-shadow: 0 0 14px var(--glow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#diamond i { width: 13px; height: 13px; background: #f4fbff; box-shadow: 0 0 8px #fff; display: block; }
+#dialogBox.narration #diamond { opacity: 0.45; }
 
 #nameplate {
   display: none;
   position: absolute;
-  top: -17px;
-  left: 290px;
-  padding: 7px 20px 8px;
-  border-radius: 999px;
-  color: #fff;
+  z-index: 2;
+  top: -10px;
+  left: 59px;
+  font-family: "Orbitron", "Rajdhani", sans-serif;
   font-weight: 700;
-  font-size: 15px;
-  letter-spacing: 2.5px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  font-size: 13px;
+  letter-spacing: 3.5px;
+  color: var(--name);
+  text-shadow: 0 0 10px var(--glow);
+  background: rgba(4, 14, 30, 0.65);
+  padding: 3px 10px 4px;
+  white-space: nowrap;
 }
 
-#nameplate.char-john   { background: linear-gradient(135deg, #6d3bd1, #43228a); box-shadow: 0 6px 18px rgba(80, 40, 180, 0.5); }
-#nameplate.char-amelia { background: linear-gradient(135deg, #0f766e, #134e4a); box-shadow: 0 6px 18px rgba(13, 118, 110, 0.5); }
-#nameplate.char-you    { background: linear-gradient(135deg, #2563eb, #1e3a8a); box-shadow: 0 6px 18px rgba(37, 99, 235, 0.45); }
-
 #dialogText {
-  color: #eef1f7;
+  flex: 1;
+  color: #eaf7ff;
   font-size: 22px;
   line-height: 1.5;
-  font-weight: 500;
+  font-weight: 600;
+  text-shadow: 0 0 12px rgba(0, 160, 255, 0.3);
+  padding-right: 14px;
+}
+
+#dialogBox .rail {
+  flex: none;
+  width: 86px;
+  border-left: 1px solid rgba(160, 225, 255, 0.35);
+  margin-left: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 6px 12px 2px;
+}
+
+#dialogBox .rail i {
+  display: block;
+  height: 15px;
+  border: 1px solid rgba(160, 225, 255, 0.4);
+  background: linear-gradient(180deg, rgba(160, 225, 255, 0.2), rgba(0, 110, 220, 0.1));
 }
 
 #dialogHint {
   position: absolute;
-  right: 292px;
-  bottom: 14px;
-  color: #77839b;
+  right: 16px;
+  bottom: 9px;
+  color: #a9def5;
   font-size: 11px;
-  letter-spacing: 1.5px;
+  letter-spacing: 2px;
+  text-shadow: 0 0 8px var(--glow);
 }
 
 #dialogNext {
   color: #ffd76a;
-  font-size: 15px;
+  font-size: 13px;
   display: inline-block;
   animation: bob 1.1s ease-in-out infinite;
 }

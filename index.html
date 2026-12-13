@@ -5,6 +5,9 @@
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1">
 		<title>John Titor: The Time Traveler</title>
+		<link rel="preconnect" href="https://fonts.googleapis.com">
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+		<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 		<link rel="stylesheet" href="css/main.css">
 	</head>
 	<body>
@@ -13,7 +16,11 @@
 		 	<canvas id="gameCanvas"></canvas>
 		 	<div class="overlay">
 		 		<img src="./images/titlelogo.png" alt="">
-		 		<h3><br>John Titor:<br> The Time Traveler</h3>
+		 		<h3>John Titor</h3>
+		 		<div class="titleSub">THE TIME TRAVELER</div>
+		 		<div class="titleRule"></div>
+		 		<p class="titleTag">A time-travel idle story — generate tokens, fund the research, and decide whether John Titor is a traveler… or a hoax.</p>
+		 		<p class="titleBegin">— CLICK TO BEGIN —</p>
 		 	</div>
 			<div id="hud">
 				<div id="hudPill">Tokens: 0.00 <small id="hudRate">+0.00/sec</small></div>
@@ -34,10 +41,14 @@
 				<img id="charImg" alt="">
 				<video id="charVideo" muted loop playsinline></video>
 			</div>
-			<div id="dialogBox">
+			<div id="dialogBox" class="tint-you">
+				<div class="holoEdge"><div class="holoBody">
+					<div id="dialogText">(Click the dialog box to begin the game)</div>
+					<div class="rail"><i></i><i></i><i></i><i></i></div>
+					<div id="dialogHint">CLICK TO CONTINUE <span id="dialogNext">▼</span></div>
+				</div></div>
+				<div id="diamond"><i></i></div>
 				<div id="nameplate"></div>
-				<div id="dialogText">(Click the dialog box to begin the game)</div>
-				<div id="dialogHint">CLICK TO CONTINUE <span id="dialogNext">▼</span></div>
 			</div>
 
 		</div>
