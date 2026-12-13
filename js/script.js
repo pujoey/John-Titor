@@ -298,28 +298,22 @@ function showEndingCredits() {
 }
 
 /***************** HOME UPGRADE PANEL ***************/
-function specBox(title, lvl, other) {
-  var box = document.createElement("div"); box.className = "specBox";
-  var h = document.createElement("h4"); h.textContent = title;
-  var nm = document.createElement("div"); nm.className = "specName";
-  nm.textContent = "Lv" + lvl.level + " \u00b7 " + lvl.name;
-  box.appendChild(h); box.appendChild(nm);
+/* Compact left-docked panel (Joey's pick over the centered card): the spec
+   sheets render as tables; it stays clear of the portrait and the dialog. */
+function specTable(lvl, other) {
+  var table = document.createElement("table");
+  table.className = "specTable";
   var otherByLabel = {};
   if (other) other.specs.forEach(function (r) { otherByLabel[r[0]] = r[1]; });
   lvl.specs.forEach(function (r) {
-    var row = document.createElement("div"); row.className = "srow";
-    if (other && otherByLabel[r[0]] !== r[1]) row.classList.add("diff");
-    var k = document.createElement("span"); k.className = "sk"; k.textContent = r[0];
-    var v = document.createElement("span"); v.className = "sv"; v.textContent = r[1];
-    row.appendChild(k); row.appendChild(v);
-    box.appendChild(row);
+    var tr = document.createElement("tr");
+    if (other && otherByLabel[r[0]] !== r[1]) tr.className = "diff";
+    var k = document.createElement("td"); k.className = "k"; k.textContent = r[0];
+    var v = document.createElement("td"); v.className = "v"; v.textContent = r[1];
+    tr.appendChild(k); tr.appendChild(v);
+    table.appendChild(tr);
   });
-  var real = document.createElement("div"); real.className = "specReal";
-  real.textContent = "Real throughput: " + lvl.real;
-  var rate = document.createElement("div"); rate.className = "specRate";
-  rate.textContent = "Game rate: +" + lvl.ratePerSec.toFixed(2) + " tokens/sec";
-  box.appendChild(real); box.appendChild(rate);
-  return box;
+  return table;
 }
 
 function showHomeOverlay() {
@@ -329,21 +323,41 @@ function showHomeOverlay() {
   var lvlIdx = Math.min(Game.state.homeLevel || 1, HOME_LEVELS.length) - 1;
   var cur = HOME_LEVELS[lvlIdx];
   var next = HOME_LEVELS[lvlIdx + 1] || null;
-  var title = document.createElement("div"); title.className = "homeTitle";
-  title.textContent = "HOME COMPUTER";
-  overlay.appendChild(title);
-  var cols = document.createElement("div"); cols.className = "cols";
-  cols.appendChild(specBox("CURRENT RIG", cur, next));
-  if (next) cols.appendChild(specBox("NEXT LEVEL", next, cur));
-  overlay.appendChild(cols);
-  var foot = document.createElement("div"); foot.className = "homeFoot";
+
+  var eyebrow = document.createElement("div"); eyebrow.className = "eyebrow";
+  var ebText = document.createElement("span");
+  ebText.textContent = "HOME COMPUTER \u00b7 LV" + cur.level;
+  var ebX = document.createElement("span"); ebX.className = "x"; ebX.textContent = "\u2715";
+  eyebrow.appendChild(ebText); eyebrow.appendChild(ebX);
+  overlay.appendChild(eyebrow);
+
+  var h = document.createElement("h3");
+  h.textContent = cur.name;
+  overlay.appendChild(h);
+
+  var rateLine = document.createElement("div"); rateLine.className = "rateLine";
+  rateLine.textContent = "+" + cur.ratePerSec.toFixed(2) + " tokens/sec \u00b7 real " + cur.real;
+  overlay.appendChild(rateLine);
+
+  overlay.appendChild(specTable(cur, null));
+
   if (next) {
+    var head = document.createElement("div"); head.className = "nextHead";
+    var ht = document.createElement("div"); ht.className = "t";
+    ht.textContent = "NEXT \u00b7 LV" + next.level + " " + next.name.toUpperCase();
+    var hd = document.createElement("div"); hd.className = "delta";
+    hd.textContent = "+" + (next.ratePerSec - cur.ratePerSec).toFixed(2) + "/sec";
+    head.appendChild(ht); head.appendChild(hd);
+    overlay.appendChild(head);
+    overlay.appendChild(specTable(next, cur));
+    var nreal = document.createElement("div"); nreal.className = "realLine";
+    nreal.textContent = "Real " + next.real;
+    overlay.appendChild(nreal);
+
     var btn = document.createElement("button"); btn.type = "button";
     btn.className = "upgradeBtn";
-    var afford = Game.state.rp >= next.cost;
-    btn.textContent = "UPGRADE \u2014 " + next.cost + " TOKENS  (+" +
-      (next.ratePerSec - cur.ratePerSec).toFixed(2) + "/sec)";
-    btn.disabled = !afford;
+    btn.textContent = "UPGRADE \u2014 " + next.cost + " TOKENS";
+    btn.disabled = Game.state.rp < next.cost;
     btn.addEventListener("click", function (e) {
       e.stopPropagation();
       if (!Game.buyHomeUpgrade()) return;
@@ -352,21 +366,17 @@ function showHomeOverlay() {
       showHomeOverlay();
       refreshAvailability();
     });
-    foot.appendChild(btn);
-    if (!afford) {
+    overlay.appendChild(btn);
+    if (Game.state.rp < next.cost) {
       var hint = document.createElement("div"); hint.className = "homeHint";
       hint.textContent = "Not enough tokens yet \u2014 keep generating.";
-      foot.appendChild(hint);
+      overlay.appendChild(hint);
     }
   } else {
     var max = document.createElement("div"); max.className = "homeHint";
     max.textContent = "MAX LEVEL \u2014 the next step up is a facility: the Data Center.";
-    foot.appendChild(max);
+    overlay.appendChild(max);
   }
-  var close = document.createElement("div"); close.className = "close";
-  close.textContent = "CLICK ANYWHERE TO CLOSE";
-  foot.appendChild(close);
-  overlay.appendChild(foot);
   overlay.style.display = "block";
 }
 
