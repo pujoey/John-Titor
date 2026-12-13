@@ -487,7 +487,7 @@ var STAGE_VIDEOS = {
   lv1: { webm: "./images/laptop-rotating-alpha.webm", mp4: "./images/laptop-rotating.mp4", poster: "./images/laptop-poster.png", label: "AI Laptop" },
   lv2: { webm: "./images/rig-rotating-alpha.webm", poster: "./images/rig-poster.png", label: "Gaming Rig" },
   lv3: { webm: "./images/workstation-rotating-alpha.webm", poster: "./images/workstation-poster.png", label: "Workstation" },
-  lv4: { webm: "./images/server-rotating-alpha.webm", poster: "./images/server-poster.png", label: "Self-Hosted Home Server" },
+  lv4: { webm: "./images/server-rotating-alpha.webm", poster: "./images/server-poster.png", label: "G894 Home Server" },
   gb300: { webm: "./images/gb300-rotating-alpha.webm", poster: "./images/gb300-poster.png", label: "GB300 NVL72 \u00b7 Data Center" }
 };
 var _stageKeyShown = "lv1";
@@ -506,6 +506,8 @@ function syncStageVideo() {
   var vid = document.getElementById("laptopVideo");
   if (!vid) return;
   var set = STAGE_VIDEOS[key];
+  var stageEl = document.getElementById("laptopStage");
+  if (stageEl) stageEl.style.width = (key === "gb300") ? "215px" : "";
   vid.innerHTML = "";
   var s1 = document.createElement("source");
   s1.src = set.webm; s1.type = "video/webm";

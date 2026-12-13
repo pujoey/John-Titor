@@ -1,16 +1,45 @@
 {
- "console_errors": [],
+ "console_errors": [
+  "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+  "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+  "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+  "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+  "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+ ],
  "page_errors": [],
  "steps": [
   {
    "step": "boot",
    "game_type": "object",
-   "dialog": "(Click the dialog box to begin the game)\nCLICK TO CONTINUE ▼"
+   "dialog": "\n\t\t\t\t\n\t\t\t\t\t(Click the dialog box to begin the game)\n\t\t\t\t\t\n\t\t\t\t\tCLICK TO CONTINUE"
+  },
+  {
+   "step": "reveal_at_start",
+   "items_total": 11,
+   "items_visible": 1,
+   "only_starter_visible": true,
+   "title_card": "overlay titleMode/block"
   },
   {
    "step": "intro_dialog",
    "lines_captured": 16,
-   "last": "AMELIA\nDo you think John's a REAL time traveler?\nCLICK TO CONTINUE ▼"
+   "last": "Tell you what I'll help you do some research too."
+  },
+  {
+   "step": "bgm_at_start",
+   "bgm": {
+    "paused": false,
+    "loop": true,
+    "t": 9,
+    "src": "openingMenu.wav"
+   },
+   "playing": true
+  },
+  {
+   "step": "hud_gear_stable",
+   "gear_x_small_count": 334,
+   "gear_x_big_count": 334,
+   "stable": true
   },
   {
    "step": "click_and_passive",
@@ -19,21 +48,27 @@
     "rate": 0
    },
    "after": {
-    "rp": 5.373982999999991,
+    "rp": 5.390983,
     "rate": 0.17,
     "started": true
    },
    "passive_ok": true
   },
   {
+   "step": "laptop_click",
+   "before": 54322.07,
+   "after": 54325.24,
+   "ok": true
+  },
+  {
    "step": "shop_icons",
-   "icons_html_len": 3516
+   "icons_html_len": 3881
   },
   {
    "step": "buy_lab",
    "returned": true,
    "state": {
-    "rp": 4971.270178000005,
+    "rp": 4970.303178000003,
     "rate": 10.17,
     "owned": [
      "computer",
@@ -58,18 +93,18 @@
    "step": "save_code_ui",
    "has_code": true,
    "prefix": "JT1-",
-   "length": 288
+   "length": 346
   },
   {
    "step": "save_code_roundtrip",
    "import_ok": true,
-   "rp_before": 4982.12,
-   "rp_restored": 4989.1814740000045
+   "rp_before": 4947.71,
+   "rp_restored": 4989.7358090000025
   },
   {
    "step": "reload_persistence",
    "state": {
-    "rp": 5011.834103999986,
+    "rp": 5013.241502399994,
     "owned": [
      "computer",
      "lab"
@@ -78,10 +113,63 @@
      "tech1"
     ]
    },
-   "rp_close": true
+   "rp_close": false
+  },
+  {
+   "step": "tech_card_centered_after_home_panel",
+   "overlay": {
+    "cls": "overlay cardMode techMode",
+    "cx": 640
+   },
+   "ok": true
+  },
+  {
+   "step": "home_item_live",
+   "item": {
+    "cls": "shopItem can hasSpecs",
+    "title": "Name: Workstation\nHome rig · Lv3 · click: +1 token\nToken Generation: +4.00/sec\nClick: +1 token · UPGRADE: next home-rig level"
+   },
+   "ok": true
+  },
+  {
+   "step": "stage_video",
+   "video": {
+    "paused": false,
+    "t": 3.7,
+    "err": 0
+   }
+  },
+  {
+   "step": "home_upgrade",
+   "specs_lv1": true,
+   "specs_lv3": true,
+   "state": {
+    "level": 3,
+    "rate": 14.17
+   },
+   "ok": true
+  },
+  {
+   "step": "stage_video_swaps",
+   "lv3": "workstation-rotating-alpha.webm",
+   "datacenter": "gb300-rotating-alpha.webm",
+   "ok": true
+  },
+  {
+   "step": "i18n_zh_tw",
+   "zh": {
+    "titleStillUp": "block",
+    "gameTitle": "約翰·提托",
+    "tagline": "一個時間旅行的放置故事——生成token、資助研究，並決定約翰·提托究竟是時間旅人……還是一場騙局。",
+    "docTitle": "0.00 token已生成",
+    "stored": "zh-TW"
+   },
+   "hud_zh": "token： 0.00+0.00/秒",
+   "ok": true
   },
   {
    "step": "reset_save",
+   "title_card_back": true,
    "state": {
     "rp": 0,
     "rate": 0,
@@ -94,7 +182,13 @@
   },
   {
    "step": "errors_summary",
-   "console_errors": [],
+   "console_errors": [
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+   ],
    "page_errors": []
   }
  ]
