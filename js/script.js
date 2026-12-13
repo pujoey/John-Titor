@@ -364,7 +364,14 @@ function showHomeOverlay() {
   vid.autoplay = true; vid.loop = true; vid.muted = true;
   vid.setAttribute("playsinline", "");
   vid.poster = "./images/laptop-stage.webp";
-  vid.src = "./images/laptop-rotating.mp4";
+  // Transparent VP9 WebM first (Chrome/Firefox): the laptop rotates directly
+  // over the room. Safari can't play VP9 alpha, so it falls back to the
+  // dark-studio MP4 below \u2014 same pattern as the cast animations.
+  var srcWebm = document.createElement("source");
+  srcWebm.src = "./images/laptop-rotating-alpha.webm"; srcWebm.type = "video/webm";
+  var srcMp4 = document.createElement("source");
+  srcMp4.src = "./images/laptop-rotating.mp4"; srcMp4.type = "video/mp4";
+  vid.appendChild(srcWebm); vid.appendChild(srcMp4);
   stage.appendChild(vid);
 
   var holo = document.createElement("div"); holo.className = "holoWin";

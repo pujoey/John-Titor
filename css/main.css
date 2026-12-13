@@ -241,10 +241,8 @@ canvas {
 }
 .stageWrap { position: relative; width: 740px; max-width: 94vw; }
 .stageVideo {
-  display: block; width: 100%; border-radius: 18px;
-  border: 1px solid rgba(90, 170, 255, 0.35);
-  box-shadow: 0 26px 60px rgba(0, 0, 0, 0.6), 0 0 34px rgba(50, 140, 255, 0.16);
-  background: #05080f;
+  display: block; width: 100%;
+  filter: drop-shadow(0 24px 30px rgba(0, 0, 0, 0.45));
 }
 .holoWin {
   position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
