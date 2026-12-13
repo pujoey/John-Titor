@@ -153,6 +153,25 @@ var overlayAudio = null;
 function stopOverlayAudio() {
   if (overlayAudio) { overlayAudio.pause(); overlayAudio = null; }
 }
+
+/***************** BACKGROUND MUSIC ***************/
+/* The game's one music track (openingMenu.wav, ~48s) loops as BGM. Browsers
+   block audio before the first user gesture, so it starts on the first
+   pointer down \u2014 which is also the title-screen click that begins the game.
+   The ending card plays the same track once through its own player, so BGM
+   stays out of the way while that card is up. */
+var bgm = null;
+function startBgm() {
+  if (overlay.classList.contains("endMode")) { return; }
+  if (!bgm) {
+    bgm = new Audio("./voices/openingMenu.wav");
+    bgm.loop = true;
+    bgm.volume = 0.35;
+  }
+  if (bgm.paused) { bgm.play().catch(function () { }); }
+}
+function stopBgm() { if (bgm) { bgm.pause(); } }
+document.addEventListener("pointerdown", startBgm);
 overlay.addEventListener("click", function () {
   var wasTitle = overlay.classList.contains("titleMode");
   overlay.style.display = "none";
@@ -276,6 +295,7 @@ function showEndingCredits() {
     stopOverlayAudio();
     overlay.style.display = "none";
     overlay.classList.remove("cardMode", "endMode");
+    startBgm();
   });
   var again = document.createElement("button"); again.type = "button";
   again.className = "again"; again.textContent = "New game \u2014 chase the Hoax";
@@ -287,6 +307,7 @@ function showEndingCredits() {
   var credits = document.createElement("p"); credits.className = "credits";
   credits.textContent = "John Titor: The Time Traveler \u00b7 Game made by: Joey Lin";
   stopOverlayAudio();
+  stopBgm();
   overlayAudio = new Audio("./voices/openingMenu.wav");
   overlayAudio.play().catch(function () { });
   overlay.appendChild(art); overlay.appendChild(eyebrow); overlay.appendChild(h);
