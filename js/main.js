@@ -18,6 +18,7 @@ var state = {
   scenesSeen: [],         // scene ids already played
   currentBgId: "computer",
   ended: false,
+  homeLevel: 1,           // home upgrade line (1-4); only the current level's rate counts
   savedAt: 0,
   runStartedAt: 0 // set on first boot of a fresh run; drives the ending card's RUN TIME stat
 };
@@ -27,7 +28,14 @@ function techById(id) { return TECHS.find(function (t) { return t.id === id; });
 
 function recomputeRate() {
   var rate = 0;
-  state.facilitiesOwned.forEach(function (id) { rate += facilityById(id).ratePerSec; });
+  state.facilitiesOwned.forEach(function (id) {
+    if (id === "computer") return; // the home line's rate comes from homeLevel, below
+    rate += facilityById(id).ratePerSec;
+  });
+  if (state.computerStarted) {
+    var lvl = Math.min(state.homeLevel || 1, HOME_LEVELS.length);
+    rate += HOME_LEVELS[lvl - 1].ratePerSec;
+  }
   state.techsResearched.forEach(function (id) { rate += techById(id).ratePerSec; });
   state.ratePerSec = rate;
 }
@@ -151,6 +159,17 @@ window.Game = {
     state.facilitiesOwned.push(id);
     recomputeRate();
     setBackground(f);
+    saveGame();
+    return true;
+  },
+  buyHomeUpgrade: function () {
+    var lvl = state.homeLevel || 1;
+    if (lvl >= HOME_LEVELS.length) return false;
+    var next = HOME_LEVELS[lvl]; // levels are 1-based: index lvl = next level
+    if (state.rp < next.cost) return false;
+    state.rp -= next.cost;
+    state.homeLevel = lvl + 1;
+    recomputeRate();
     saveGame();
     return true;
   },

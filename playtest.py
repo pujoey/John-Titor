@@ -106,6 +106,19 @@ with sync_playwright() as p:
          rp_close=isinstance(persisted.get("rp"), (int, float)) and abs(persisted["rp"] - saved_rp) < 60)
     page.screenshot(path=f"{OUT}/07-after-reload.png")
 
+    # home upgrade line: SPECS opens the panel; two upgrades land (Lv1 -> Lv3)
+    js(page, "() => { Game.state.rp = 500; Game.saveGame(); return Game.state.rp; }")
+    page.wait_for_timeout(400)
+    page.click(".specBtn"); page.wait_for_timeout(500)
+    panel = page.evaluate("() => document.querySelector('.overlay').className")
+    page.screenshot(path=f"{OUT}/08-home-upgrade.png")
+    page.click(".upgradeBtn"); page.wait_for_timeout(400)
+    page.click(".upgradeBtn"); page.wait_for_timeout(400)
+    home = js(page, "() => ({level: Game.state.homeLevel, rate: Game.state.ratePerSec})")
+    step("home_upgrade", panel=panel, state=home,
+         ok=(home.get("level") == 3 and home.get("rate", 0) >= 4))
+    page.click(".overlay"); page.wait_for_timeout(300)
+
     # reset regression: Reset save must zero the game and survive the reload
     # (beforeunload used to write the old state back over the cleared save).
     page.click("#menuBtn"); page.wait_for_timeout(200)

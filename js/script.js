@@ -131,7 +131,8 @@ function endScene() {
 
 dialogBox.addEventListener("click", function () {
   overlay.style.display = "none";
-  overlay.classList.remove("cardMode", "techMode", "endMode");
+  document.body.classList.remove("titleUp");
+  overlay.classList.remove("cardMode", "techMode", "endMode", "homeMode");
   stopOverlayAudio();
   if (pendingScene && !dialog.active) {
     var s = pendingScene; pendingScene = null;
@@ -155,9 +156,12 @@ function stopOverlayAudio() {
 overlay.addEventListener("click", function () {
   var wasTitle = overlay.classList.contains("titleMode");
   overlay.style.display = "none";
-  overlay.classList.remove("titleMode", "cardMode", "techMode", "endMode");
+  overlay.classList.remove("titleMode", "cardMode", "techMode", "endMode", "homeMode");
   stopOverlayAudio();
-  if (wasTitle && Game.state.scenesSeen.indexOf("intro") === -1) { playScene("intro"); }
+  if (wasTitle) {
+    document.body.classList.remove("titleUp");
+    if (Game.state.scenesSeen.indexOf("intro") === -1) { playScene("intro"); }
+  }
 });
 
 function showTechOverlay(tech) {
@@ -269,6 +273,7 @@ function showEndingCredits() {
   keep.className = "keep"; keep.textContent = "Keep playing";
   keep.addEventListener("click", function (e) {
     e.stopPropagation();
+    stopOverlayAudio();
     overlay.style.display = "none";
     overlay.classList.remove("cardMode", "endMode");
   });
@@ -281,12 +286,88 @@ function showEndingCredits() {
   actions.appendChild(keep); actions.appendChild(again);
   var credits = document.createElement("p"); credits.className = "credits";
   credits.textContent = "John Titor: The Time Traveler \u00b7 Game made by: Joey Lin";
+  stopOverlayAudio();
+  overlayAudio = new Audio("./voices/openingMenu.wav");
+  overlayAudio.play().catch(function () { });
   overlay.appendChild(art); overlay.appendChild(eyebrow); overlay.appendChild(h);
   overlay.appendChild(sub); overlay.appendChild(stats); overlay.appendChild(actions);
   overlay.appendChild(credits);
   overlay.style.display = "block";
   Game.state.ended = true;
   Game.saveGame();
+}
+
+/***************** HOME UPGRADE PANEL ***************/
+function specBox(title, lvl, other) {
+  var box = document.createElement("div"); box.className = "specBox";
+  var h = document.createElement("h4"); h.textContent = title;
+  var nm = document.createElement("div"); nm.className = "specName";
+  nm.textContent = "Lv" + lvl.level + " \u00b7 " + lvl.name;
+  box.appendChild(h); box.appendChild(nm);
+  var otherByLabel = {};
+  if (other) other.specs.forEach(function (r) { otherByLabel[r[0]] = r[1]; });
+  lvl.specs.forEach(function (r) {
+    var row = document.createElement("div"); row.className = "srow";
+    if (other && otherByLabel[r[0]] !== r[1]) row.classList.add("diff");
+    var k = document.createElement("span"); k.className = "sk"; k.textContent = r[0];
+    var v = document.createElement("span"); v.className = "sv"; v.textContent = r[1];
+    row.appendChild(k); row.appendChild(v);
+    box.appendChild(row);
+  });
+  var real = document.createElement("div"); real.className = "specReal";
+  real.textContent = "Real throughput: " + lvl.real;
+  var rate = document.createElement("div"); rate.className = "specRate";
+  rate.textContent = "Game rate: +" + lvl.ratePerSec.toFixed(2) + " tokens/sec";
+  box.appendChild(real); box.appendChild(rate);
+  return box;
+}
+
+function showHomeOverlay() {
+  overlay.classList.remove("titleMode", "techMode", "endMode");
+  overlay.classList.add("cardMode", "homeMode");
+  overlay.innerHTML = "";
+  var lvlIdx = Math.min(Game.state.homeLevel || 1, HOME_LEVELS.length) - 1;
+  var cur = HOME_LEVELS[lvlIdx];
+  var next = HOME_LEVELS[lvlIdx + 1] || null;
+  var title = document.createElement("div"); title.className = "homeTitle";
+  title.textContent = "HOME COMPUTER";
+  overlay.appendChild(title);
+  var cols = document.createElement("div"); cols.className = "cols";
+  cols.appendChild(specBox("CURRENT RIG", cur, next));
+  if (next) cols.appendChild(specBox("NEXT LEVEL", next, cur));
+  overlay.appendChild(cols);
+  var foot = document.createElement("div"); foot.className = "homeFoot";
+  if (next) {
+    var btn = document.createElement("button"); btn.type = "button";
+    btn.className = "upgradeBtn";
+    var afford = Game.state.rp >= next.cost;
+    btn.textContent = "UPGRADE \u2014 " + next.cost + " TOKENS  (+" +
+      (next.ratePerSec - cur.ratePerSec).toFixed(2) + "/sec)";
+    btn.disabled = !afford;
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (!Game.buyHomeUpgrade()) return;
+      setDialog("(Your home rig is now a " + next.name + " \u2014 token generation +" +
+        next.ratePerSec.toFixed(2) + "/sec)", null);
+      showHomeOverlay();
+      refreshAvailability();
+    });
+    foot.appendChild(btn);
+    if (!afford) {
+      var hint = document.createElement("div"); hint.className = "homeHint";
+      hint.textContent = "Not enough tokens yet \u2014 keep generating.";
+      foot.appendChild(hint);
+    }
+  } else {
+    var max = document.createElement("div"); max.className = "homeHint";
+    max.textContent = "MAX LEVEL \u2014 the next step up is a facility: the Data Center.";
+    foot.appendChild(max);
+  }
+  var close = document.createElement("div"); close.className = "close";
+  close.textContent = "CLICK ANYWHERE TO CLOSE";
+  foot.appendChild(close);
+  overlay.appendChild(foot);
+  overlay.style.display = "block";
 }
 
 /***************** SHOP PANEL ***************/
@@ -317,6 +398,18 @@ function buildShop() {
     var el = makeShopItem(f.icon, f.name, sub);
     el.title = "Name: " + f.name + "\nCost: " + f.cost + " tokens" +
       "\nToken Generation: +" + f.ratePerSec.toFixed(2) + "/sec";
+    if (f.id === "computer") {
+      el.classList.add("hasSpecs");
+      var specBtn = document.createElement("span");
+      specBtn.className = "specBtn";
+      specBtn.textContent = "SPECS";
+      specBtn.title = "See the spec sheet and upgrade your home rig";
+      specBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        showHomeOverlay();
+      });
+      el.appendChild(specBtn);
+    }
     el.addEventListener("click", function () {
       if (f.id === "computer") {
         Game.clickComputer();
@@ -381,7 +474,12 @@ function refreshAvailability() {
       el.style.display = "none";
       return;
     }
-    if (owned) {
+    if (f.id === "computer") {
+      var hl = HOME_LEVELS[Math.min(Game.state.homeLevel || 1, HOME_LEVELS.length) - 1];
+      el.querySelector(".nm").textContent = hl.name;
+      el.querySelector(".sub").textContent = "Home rig \u00b7 Lv" + hl.level + " \u00b7 click: +1 token";
+      el._costEl.textContent = "+" + hl.ratePerSec.toFixed(2) + "/sec";
+    } else if (owned) {
       el.className = "shopItem owned";
       el._costEl.textContent = "OWNED";
     } else if (rp >= f.cost) {
@@ -456,6 +554,7 @@ function boot(offlineEarned) {
   if (fresh) {
     overlay.classList.add("titleMode");
     overlay.style.display = "block";
+    document.body.classList.add("titleUp"); // hide HUD/shop/dialog behind the title
   } else {
     overlay.style.display = "none";
   }

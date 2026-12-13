@@ -53,6 +53,42 @@ var FACILITIES = [
 ];
 
 /***************** TECHNOLOGIES ***************/
+/* Home computer upgrade line (Phase 1, plan §5.1/§5.2). Levels do NOT stack:
+   only the current machine's rate counts. Specs are real BOMs; the "real"
+   line is measured/estimated real-world LLM throughput, printed in the
+   upgrade panel next to the (log-curve) game rate. */
+var HOME_LEVELS = [
+  { level: 1, name: "AI Laptop", cost: 0, ratePerSec: 0.17,
+    real: "~150 tok/s \u00b7 single-stream, 7B class",
+    specs: [["CPU", "1\u00d7 Intel Core Ultra 9 285H"],
+            ["GPU", "1\u00d7 RTX 5080 Laptop \u00b7 16 GB GDDR7"],
+            ["NPU", "Intel AI Boost \u00b7 13 TOPS"],
+            ["Memory", "2\u00d7 32 GB LPDDR5X = 64 GB"],
+            ["Storage", "1\u00d7 2 TB NVMe SSD"]] },
+  { level: 2, name: "Gaming Rig", cost: 8, ratePerSec: 1,
+    real: "~2,600 tok/s \u00b7 est., dual-card batched serving",
+    specs: [["CPU", "1\u00d7 AMD Ryzen 7 9800X3D"],
+            ["GPU", "2\u00d7 RTX 5090 \u00b7 32 GB each = 64 GB"],
+            ["Memory", "2\u00d7 32 GB DDR5-6000 = 64 GB"],
+            ["Storage", "1\u00d7 2 TB Gen5 NVMe SSD"],
+            ["PSU", "1600 W"]] },
+  { level: 3, name: "Workstation", cost: 25, ratePerSec: 4,
+    real: "~15,000 tok/s \u00b7 est., 4-card MLPerf-class",
+    specs: [["CPU", "1\u00d7 AMD Threadripper PRO 9975WX"],
+            ["GPU", "4\u00d7 RTX PRO 6000 Blackwell WE \u00b7 96 GB each = 384 GB"],
+            ["Memory", "8\u00d7 32 GB DDR5 ECC RDIMM = 256 GB"],
+            ["Storage", "1\u00d7 4 TB Gen5 NVMe + 1\u00d7 8 TB HDD"],
+            ["PSU", "2\u00d7 2000 W redundant \u00b7 needs a 240 V circuit"]] },
+  { level: 4, name: "Self-Hosted Home Server", cost: 60, ratePerSec: 25,
+    real: "29,908 tok/s \u00b7 MLPerf measured, this exact config",
+    specs: [["CPU", "2\u00d7 AMD EPYC 9555"],
+            ["GPU", "8\u00d7 RTX PRO 6000 Blackwell SE \u00b7 96 GB each = 768 GB"],
+            ["Memory", "24\u00d7 32 GB DDR5 ECC = 768 GB"],
+            ["Storage", "4\u00d7 3.84 TB U.2 NVMe + 2\u00d7 480 GB M.2 (RAID 1)"],
+            ["Network", "Dual-port 25GbE"],
+            ["PSU", "4\u00d7 3000 W Titanium"]] }
+];
+
 var TECHS = [
   { id: "tech1", name: "Information Networks", cost: 5, ratePerSec: 0.05,
     track: "Time Travel", icon: "./images/technology/tech002.png",
