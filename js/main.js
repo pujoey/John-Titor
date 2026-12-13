@@ -162,6 +162,38 @@ window.Game = {
     recomputeRate();
     saveGame();
     return true;
+  },
+  /* Save code: the whole game state as one copy-pasteable string.
+     Not a file — the game generates it, and the game reads it back. */
+  exportSaveCode: function () {
+    saveGame();
+    var json = JSON.stringify(state);
+    return "JT1-" + btoa(unescape(encodeURIComponent(json)))
+      .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  },
+  importSaveCode: function (code) {
+    try {
+      var body = String(code).trim().replace(/^JT1-/, "").replace(/\s+/g, "");
+      body = body.replace(/-/g, "+").replace(/_/g, "/");
+      while (body.length % 4) body += "=";
+      var parsed = JSON.parse(decodeURIComponent(escape(atob(body))));
+      if (!parsed || typeof parsed.rp !== "number") return false;
+      // Keep only ids this build actually knows, so a foreign/corrupt code can't break the engine.
+      var validFac = function (id) { return !!facilityById(id); };
+      var validTech = function (id) { return !!techById(id); };
+      var validScene = function (id) { return !!SCENES[id]; };
+      state.rp = parsed.rp;
+      state.computerStarted = !!parsed.computerStarted;
+      state.facilitiesOwned = Array.isArray(parsed.facilitiesOwned) ? parsed.facilitiesOwned.filter(validFac) : [];
+      state.techsResearched = Array.isArray(parsed.techsResearched) ? parsed.techsResearched.filter(validTech) : [];
+      state.scenesSeen = Array.isArray(parsed.scenesSeen) ? parsed.scenesSeen.filter(validScene) : [];
+      state.currentBgId = facilityById(parsed.currentBgId) ? parsed.currentBgId : "computer";
+      state.ended = !!parsed.ended;
+      state.savedAt = Date.now(); // no offline-earnings bonus from an imported code
+      recomputeRate();
+      saveGame();
+      return true;
+    } catch (e) { return false; }
   }
 };
 

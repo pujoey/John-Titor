@@ -120,6 +120,45 @@ function showTechOverlay(tech) {
   overlay.style.display = "block";
 }
 
+/***************** SAVE CODE (generate / read back) ***************/
+function showSaveCodePanel(mode) {
+  overlay.innerHTML = "";
+  var h = document.createElement("h3");
+  var ta = document.createElement("textarea");
+  ta.style.width = "85%"; ta.style.height = "110px";
+  ta.style.display = "block"; ta.style.margin = "10px auto";
+  var p = document.createElement("p");
+  // Clicks inside the panel must not fall through to the overlay's dismiss handler.
+  ta.addEventListener("click", function (e) { e.stopPropagation(); });
+  if (mode === "export") {
+    h.textContent = "Your save code";
+    ta.value = Game.exportSaveCode();
+    ta.readOnly = true;
+    p.textContent = "Copy this code and keep it somewhere safe. On any device or browser, choose 'Enter code' and paste it back — the game reads it as your exact game state.";
+    overlay.appendChild(h); overlay.appendChild(ta); overlay.appendChild(p);
+    overlay.style.display = "block";
+    ta.select();
+  } else {
+    h.textContent = "Enter save code";
+    ta.placeholder = "Paste your JT1-... save code here";
+    p.textContent = "This replaces the game state on this browser with the state in the code.";
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.textContent = "Load this code";
+    btn.style.display = "block"; btn.style.margin = "10px auto";
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (Game.importSaveCode(ta.value)) {
+        location.reload(); // boot path rebuilds icons, background and portrait from the loaded state
+      } else {
+        p.textContent = "That code could not be read. Check that you pasted the whole code, unchanged.";
+      }
+    });
+    overlay.appendChild(h); overlay.appendChild(ta); overlay.appendChild(btn); overlay.appendChild(p);
+    overlay.style.display = "block";
+    ta.focus();
+  }
+}
+
 function showEndingCredits() {
   overlay.innerHTML = "";
   var img = document.createElement("img");
@@ -267,6 +306,10 @@ function boot(offlineEarned) {
   }
   var resetBtn = document.getElementById("resetSave");
   if (resetBtn) resetBtn.addEventListener("click", function () { Game.resetGame(); });
+  var saveBtn = document.getElementById("saveCodeBtn");
+  if (saveBtn) saveBtn.addEventListener("click", function () { showSaveCodePanel("export"); });
+  var loadBtn = document.getElementById("loadCodeBtn");
+  if (loadBtn) loadBtn.addEventListener("click", function () { showSaveCodePanel("import"); });
 }
 
 window.GameUI = { refreshAvailability: refreshAvailability, boot: boot };

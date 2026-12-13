@@ -114,11 +114,14 @@ canvas {
   overflow: auto;
 }
 
-#resetSave {
+#saveControls {
   position: absolute;
   left: 10px;
   bottom: 10px;
   z-index: 6;
+}
+
+#saveControls button {
   background: rgba(0,0,0,0.5);
   color: #ccc;
   border: 1px solid #666;
@@ -126,6 +129,7 @@ canvas {
   padding: 4px 8px;
   cursor: pointer;
   font-size: 12px;
+  margin-right: 6px;
 }
 
 audio {
