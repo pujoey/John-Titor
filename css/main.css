@@ -211,6 +211,13 @@ canvas {
 .overlay.endMode .actions .again { background: rgba(255, 255, 255, 0.06); color: #e8ecf4; border: 1px solid rgba(255, 255, 255, 0.18); }
 .overlay.endMode .credits { margin-top: 16px; color: #77839b; font-size: 14px; }
 
+/* ---------- Title-screen backdrop: two colliding black holes ---------- */
+#titleBg {
+  position: absolute; inset: 0; z-index: 1; display: none;
+  background: url('../images/background/title-blackholes.webp') center / cover no-repeat;
+}
+body.titleUp #titleBg { display: block; }
+
 /* ---------- The laptop in the middle of the room (the token clicker) ---------- */
 #laptopStage {
   position: absolute; left: 50%; top: 47%; transform: translate(-50%, -50%);

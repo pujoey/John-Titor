@@ -457,6 +457,46 @@ function buildShop() {
   });
 }
 
+/***************** STAGE VIDEO PER TIER ***************/
+/* The machine in the middle of the room is always your best rig: the home
+   levels swap in their own rotating video, and buying the Data Center puts
+   the GB300 NVL72 rack on stage. */
+var STAGE_VIDEOS = {
+  lv1: { webm: "./images/laptop-rotating-alpha.webm", mp4: "./images/laptop-rotating.mp4", poster: "./images/laptop-poster.png", label: "AI Laptop" },
+  lv2: { webm: "./images/rig-rotating-alpha.webm", poster: "./images/rig-poster.png", label: "Gaming Rig" },
+  lv3: { webm: "./images/workstation-rotating-alpha.webm", poster: "./images/workstation-poster.png", label: "Workstation" },
+  lv4: { webm: "./images/server-rotating-alpha.webm", poster: "./images/server-poster.png", label: "Self-Hosted Home Server" },
+  gb300: { webm: "./images/gb300-rotating-alpha.webm", poster: "./images/gb300-poster.png", label: "GB300 NVL72 \u00b7 Data Center" }
+};
+var _stageKeyShown = "lv1";
+function currentStageKey() {
+  if (Game.state.facilitiesOwned.indexOf("lab") !== -1) return "gb300";
+  return "lv" + Math.min(Game.state.homeLevel || 1, HOME_LEVELS.length);
+}
+function syncStageVideo() {
+  var key = currentStageKey();
+  if (key === _stageKeyShown) return;
+  _stageKeyShown = key;
+  var vid = document.getElementById("laptopVideo");
+  if (!vid) return;
+  var set = STAGE_VIDEOS[key];
+  vid.innerHTML = "";
+  var s1 = document.createElement("source");
+  s1.src = set.webm; s1.type = "video/webm";
+  vid.appendChild(s1);
+  if (set.mp4) {
+    var s2 = document.createElement("source");
+    s2.src = set.mp4; s2.type = "video/mp4";
+    vid.appendChild(s2);
+  }
+  vid.poster = set.poster;
+  vid.load();
+  var p = vid.play();
+  if (p && p.catch) p.catch(function () {});
+  var stage = document.getElementById("laptopStage");
+  if (stage) stage.title = set.label + " \u2014 click to generate +1 token";
+}
+
 /***************** LAPTOP CLICKER ***************/
 /* The rotating laptop in the middle of the room IS the token clicker
    (Joey's call — no more clicking the shop icon). */
@@ -487,6 +527,8 @@ function refreshAvailability() {
     hudCount.textContent = hudText;
     hudRate.textContent = "+" + Game.state.ratePerSec.toFixed(2) + "/sec";
   }
+
+  syncStageVideo();
 
   FACILITIES.forEach(function (f) {
     var el = facilityEls[f.id];
