@@ -4,8 +4,10 @@
  Techs/facilities are arrays, not loose globals.
 
  Rate note: the 2015 code added `researchRate` to researchPt every 100 ms.
- Phase 0 states rates honestly as RP per SECOND, so every rate below is
+ Phase 0 states rates honestly as tokens per SECOND, so every rate below is
  the original value x10. Costs and relative balance are unchanged.
+ (The currency was renamed Research Points -> Tokens in the AI-era retheme;
+ the internal state field is still named `rp` so old saves keep working.)
 */
 
 /***************** CHARACTERS ***************/
@@ -13,20 +15,20 @@ var CHARACTERS = {
   you: {
     name: "You",
     head: "./images/characters/you-head.webp",
-    talking: "./images/characters/you-talking.mp4"
+    talking: "./images/characters/you-talking.webm"
   },
   john: {
     name: "John Titor",
     head: "./images/characters/john-titor-head.webp",
-    talking: "./images/characters/john-titor-talking.mp4",
+    talking: "./images/characters/john-titor-talking.webm",
     // John's "voice": the GW150914 black-hole chirp texture.
-    // Played under his lines; the talking .mp4 also has it baked in (muted in UI to avoid doubling).
+    // Played under his lines (the transparent talking .webm is silent).
     voice: "./voices/john-titor-blackhole-voice.mp3"
   },
   amelia: {
     name: "Amelia",
     head: "./images/characters/amelia-head.webp",
-    talking: "./images/characters/amelia-talking.mp4"
+    talking: "./images/characters/amelia-talking.webm"
   }
 };
 
@@ -99,10 +101,10 @@ var SCENES = {
     { char: "amelia", text: "Amelia: Do you think John's a REAL time traveler?" },
     { char: "amelia", text: "Amelia: Tell you what I'll help you do some research too." },
     { char: "amelia", text: "Amelia: I am not as smart as you but I will do my best!!" },
-    { char: null, text: "( With each click on the computer icon on the upper right adds +1 to your research points. )" },
-    { char: null, text: "( The goal of the game is to gain as much research points as possible to research new technologies and build new buildings. )" },
+    { char: null, text: "( With each click on the computer icon on the upper right, your computer uses its compute to generate +1 token. )" },
+    { char: null, text: "( The goal of the game is to generate as many tokens as possible, then spend them like money to research new technologies and build new facilities. )" },
     { char: null, text: "( Hover mouse over the icons on the upper right to find more info. )" },
-    { char: null, text: "( Amelia's help adds 0.017 to your research rate continuously. )" },
+    { char: null, text: "( Amelia's help adds 0.017 to your token generation rate continuously. )" },
     { char: null, text: "( BE SURE TO THANK AMELIA! )" }
   ],
   afterTech1: [

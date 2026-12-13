@@ -101,9 +101,9 @@ function render() {
   ctx.font = "24px Helvetica";
   ctx.textAlign = "left";
   ctx.textBaseline = "top";
-  ctx.fillText("Research Point: " + state.rp.toFixed(2) +
+  ctx.fillText("Tokens: " + state.rp.toFixed(2) +
     "  (+" + state.ratePerSec.toFixed(2) + "/sec)", 32, 32);
-  document.title = state.rp.toFixed(2) + " Research Points gained";
+  document.title = state.rp.toFixed(2) + " Tokens generated";
 }
 
 /***************** MAIN LOOP ***************/

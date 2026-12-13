@@ -1,0 +1,89 @@
+{
+ "console_errors": [],
+ "page_errors": [],
+ "steps": [
+  {
+   "step": "boot",
+   "game_type": "object",
+   "dialog": "(Click the dialog box to begin the game)"
+  },
+  {
+   "step": "intro_dialog",
+   "lines_captured": 16,
+   "last": "Amelia: Do you think John's a REAL time traveler?"
+  },
+  {
+   "step": "click_and_passive",
+   "before": {
+    "rp": 0,
+    "rate": 0
+   },
+   "after": {
+    "rp": 5.3796779999999895,
+    "rate": 0.17,
+    "started": true
+   },
+   "passive_ok": true
+  },
+  {
+   "step": "shop_icons",
+   "icons_html_len": 2338
+  },
+  {
+   "step": "buy_lab",
+   "returned": true,
+   "state": {
+    "rp": 4970.571983000004,
+    "rate": 10.17,
+    "owned": [
+     "computer",
+     "lab"
+    ],
+    "bg": "lab"
+   }
+  },
+  {
+   "step": "tech_and_guards",
+   "tech_buy": true,
+   "duplicate_rejected": true,
+   "unaffordable_rejected": true,
+   "state": {
+    "techs": [
+     "tech1"
+    ],
+    "rate": 10.22
+   }
+  },
+  {
+   "step": "save_code_ui",
+   "has_code": true,
+   "prefix": "JT1-",
+   "length": 287
+  },
+  {
+   "step": "save_code_roundtrip",
+   "import_ok": true,
+   "rp_before": 5000.07,
+   "rp_restored": 4982.189126999997
+  },
+  {
+   "step": "reload_persistence",
+   "state": {
+    "rp": 5005.693082999976,
+    "owned": [
+     "computer",
+     "lab"
+    ],
+    "techs": [
+     "tech1"
+    ]
+   },
+   "rp_close": true
+  },
+  {
+   "step": "errors_summary",
+   "console_errors": [],
+   "page_errors": []
+  }
+ ]
+}

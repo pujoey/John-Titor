@@ -4,9 +4,9 @@ Replaces the 2015 `images/faces.png` sprite sheet. Each character has a still he
 
 | Character | Still | Moving | Source / notes |
 |---|---|---|---|
-| You (protagonist) | `you-head.webp` | `you-talking.mp4` | Generated from Joey's own headshots (Google Drive: Joey Headshots, Dec 2018). Thoughtful, slightly skeptical expression. |
-| Amelia (little sister) | `amelia-head.webp` | `amelia-talking.mp4` | Generated from Muse's avatar A-Duo as a family-resemblance reference: younger sister version, cheerful. |
-| John Titor | `john-titor-head.webp` | `john-titor-talking.mp4` (voice baked in) | Hooded silhouette; face replaced by two colliding black holes — his dual microsingularities. No human face, by design: the real Titor was never identified. Supersedes the earlier plain-silhouette version. |
+| You (protagonist) | `you-head.webp` | `you-talking.webm` (transparent, VP9 alpha) | Transparent still (RGBA). Generated from Joey's own headshots (Google Drive: Joey Headshots, Dec 2018). Thoughtful, slightly skeptical expression. |
+| Amelia (little sister) | `amelia-head.webp` | `amelia-talking.webm` (transparent, VP9 alpha) | Transparent still (RGBA). Generated from Muse's avatar A-Duo as a family-resemblance reference: younger sister version, cheerful. |
+| John Titor | `john-titor-head.webp` | `john-titor-talking.webm` (transparent, VP9 alpha, silent — voice is the separate GW150914 audio) | Hooded silhouette; face replaced by two colliding black holes — his dual microsingularities. No human face, by design: the real Titor was never identified. Supersedes the earlier plain-silhouette version. |
 
 ## John Titor voice
 

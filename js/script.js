@@ -2,7 +2,8 @@
  script.js — Phase 0 UI.
  Dialog scene player (data-driven, from SCENES in data.js), icon rendering
  with listeners bound ONCE, overlay lore cards, character portrait layer
- using the regenerated still (.webp) + talking (.mp4) heads.
+ using the transparent still (.webp, RGBA) + talking (.webm, VP9 alpha) heads.
+ Browsers without VP9-alpha support (Safari) fall back to the still head.
 */
 "use strict";
 
@@ -28,7 +29,8 @@ function showPortrait(charId, talking) {
   }
   var c = CHARACTERS[charId];
   charLayer.style.display = "block";
-  if (talking && c.talking) {
+  var webmAlphaOK = charVideo.canPlayType('video/webm; codecs="vp9"') !== "";
+  if (talking && c.talking && webmAlphaOK) {
     charImg.style.display = "none";
     charVideo.poster = c.head;
     charVideo.style.display = "block";
@@ -111,7 +113,7 @@ function showTechOverlay(tech) {
   img.src = tech.icon; img.style.width = "50%";
   var h = document.createElement("h3"); h.textContent = tech.name;
   var p = document.createElement("p");
-  p.innerHTML = "<i>Research rate: +" + tech.ratePerSec.toFixed(2) + "/sec</i><br><br>" + tech.description;
+  p.innerHTML = "<i>Token generation: +" + tech.ratePerSec.toFixed(2) + "/sec</i><br><br>" + tech.description;
   overlay.appendChild(img); overlay.appendChild(h); overlay.appendChild(p);
   if (tech.voice) {
     overlayAudio = new Audio(tech.voice);
@@ -186,13 +188,13 @@ function makeIcon(src, title) {
 }
 
 function facilityTitle(f) {
-  return "Name: " + f.name + "\nCost: " + f.cost +
-    "\nResearch Rate: +" + f.ratePerSec.toFixed(2) + "/sec" +
+  return "Name: " + f.name + "\nCost: " + f.cost + " tokens" +
+    "\nToken Generation: +" + f.ratePerSec.toFixed(2) + "/sec" +
     "\nOwned: " + (Game.state.facilitiesOwned.indexOf(f.id) !== -1 ? 1 : 0);
 }
 function techTitle(t) {
-  return "Name: " + t.name + "\nCost: " + t.cost +
-    "\nResearch Rate: +" + t.ratePerSec.toFixed(2) + "/sec" +
+  return "Name: " + t.name + "\nCost: " + t.cost + " tokens" +
+    "\nToken Generation: +" + t.ratePerSec.toFixed(2) + "/sec" +
     "\nTrack: " + t.track;
 }
 
@@ -202,8 +204,8 @@ function buildIcons() {
   var compIcon = makeIcon(comp.icon, "");
   compIcon.el.style.display = "block";
   compIcon.el.addEventListener("mouseover", function () {
-    compIcon.el.title = "Name: computer\n+ 1 research point for each click" +
-      "\nTotal Research Rate: " + Game.state.ratePerSec.toFixed(2) + "/sec";
+    compIcon.el.title = "Name: computer\n+ 1 token for each click" +
+      "\nTotal Token Generation: " + Game.state.ratePerSec.toFixed(2) + "/sec";
   });
   compIcon.el.addEventListener("click", function () {
     Game.clickComputer();
@@ -219,7 +221,7 @@ function buildIcons() {
       rec.el.style.display = "none"; rec.shown = false;
       dialogBox.style.display = "block";
       dialogBox.textContent = "Moving to NEW FACILITY... Congratulation! You constructed a " +
-        f.name + " (Research Rate +" + f.ratePerSec.toFixed(2) + "/sec).";
+        f.name + " (Token generation +" + f.ratePerSec.toFixed(2) + "/sec).";
       if (f.triggersEnding && !Game.state.ended) { playScene("endingTimeTravel"); }
     });
     facilityRow.appendChild(rec.td);
@@ -301,8 +303,8 @@ function boot(offlineEarned) {
   });
   if (offlineEarned > 0 && !dialog.active) {
     dialogBox.style.display = "block";
-    dialogBox.textContent = "(While you were away, your research earned " +
-      offlineEarned.toFixed(2) + " research points.) Click to continue.";
+    dialogBox.textContent = "(While you were away, your compute generated " +
+      offlineEarned.toFixed(2) + " tokens.) Click to continue.";
   }
   var resetBtn = document.getElementById("resetSave");
   if (resetBtn) resetBtn.addEventListener("click", function () { Game.resetGame(); });
