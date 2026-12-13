@@ -233,18 +233,14 @@ canvas {
 }
 body.titleUp #laptopStage { display: none; }
 
-/* ---------- Home rig specs: ghost text on the left, no box ---------- */
-.overlay.stageMode {
-  background: none; border: none; box-shadow: none; backdrop-filter: none;
-  padding: 0; width: auto; pointer-events: none;
-}
-.stageWrap { position: relative; width: min(1100px, 96vw); height: 560px; }
+/* ---------- Home rig specs: permanent ghost text on the left ---------- */
 .ghostSpecs {
-  position: absolute; left: 8px; top: 22px; width: 315px; pointer-events: auto;
+  position: absolute; left: 26px; top: 148px; width: 315px; z-index: 2;
   opacity: 0.55; transition: opacity 0.25s ease;
   text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55), 0 0 2px rgba(0, 0, 0, 0.6);
 }
 .ghostSpecs:hover { opacity: 1; }
+body.titleUp #homeSpecs { display: none; }
 .ghostSpecs .hd {
   font-family: "Orbitron", sans-serif; font-size: 12.5px; font-weight: 700;
   letter-spacing: 3px; color: rgba(190, 225, 255, 0.75);
@@ -629,3 +625,13 @@ audio {
 
 /* Title screen: the game UI stays hidden until the player begins. */
 body.titleUp #hud, body.titleUp #shop, body.titleUp #dialogBox { display: none !important; }
+
+/* ---------- Shop UPGRADE pill (home rig) ---------- */
+.shopItem .upBtn {
+  flex: none; margin-left: 8px; padding: 5px 9px; border-radius: 999px;
+  background: rgba(255, 190, 60, 0.14); border: 1px solid rgba(255, 205, 100, 0.65);
+  color: #ffd76a; font-family: "Rajdhani", sans-serif; font-weight: 700; font-size: 12.5px;
+  letter-spacing: 0.8px; cursor: pointer; white-space: nowrap;
+}
+.shopItem .upBtn:hover:not(:disabled) { background: rgba(255, 190, 60, 0.3); color: #ffe9ad; }
+.shopItem .upBtn:disabled { opacity: 0.42; cursor: default; }

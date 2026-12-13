@@ -350,62 +350,22 @@ function specRows(lvl, other) {
   return wrap;
 }
 
-function showHomeOverlay() {
-  setOverlayMode("cardMode", "stageMode");
-  overlay.innerHTML = "";
+var _specsLevelShown = 0;
+function renderHomeSpecs() {
+  var mount = document.getElementById("homeSpecs");
+  if (!mount) return;
   var lvlIdx = Math.min(Game.state.homeLevel || 1, HOME_LEVELS.length) - 1;
   var cur = HOME_LEVELS[lvlIdx];
-  var next = HOME_LEVELS[lvlIdx + 1] || null;
-
-  var stage = document.createElement("div"); stage.className = "stageWrap";
-  var specs = document.createElement("div"); specs.className = "ghostSpecs";
+  if (_specsLevelShown === cur.level && mount.childNodes.length) return;
+  _specsLevelShown = cur.level;
+  mount.innerHTML = "";
   var hd = document.createElement("div"); hd.className = "hd";
   hd.textContent = cur.name.toUpperCase() + " \u00b7 LV" + cur.level;
-  specs.appendChild(hd);
+  mount.appendChild(hd);
   var rateLine = document.createElement("div"); rateLine.className = "rate";
   rateLine.textContent = "+" + cur.ratePerSec.toFixed(2) + " tokens/sec \u00b7 real " + cur.real;
-  specs.appendChild(rateLine);
-  specs.appendChild(specRows(cur, null));
-
-  if (next) {
-    var head = document.createElement("div"); head.className = "nextHd";
-    var ht = document.createElement("div");
-    ht.textContent = "NEXT \u00b7 LV" + next.level + " " + next.name.toUpperCase();
-    var hdl = document.createElement("div"); hdl.className = "d";
-    hdl.textContent = "+" + (next.ratePerSec - cur.ratePerSec).toFixed(2) + "/sec";
-    head.appendChild(ht); head.appendChild(hdl);
-    specs.appendChild(head);
-    specs.appendChild(specRows(next, cur));
-    var nreal = document.createElement("div"); nreal.className = "realLine";
-    nreal.textContent = "Real " + next.real;
-    specs.appendChild(nreal);
-
-    var btn = document.createElement("button"); btn.type = "button";
-    btn.className = "upgradeBtn";
-    btn.innerHTML = "UPGRADE \u25b8 <span class=\"price\">" + next.cost + " TOKENS</span>";
-    btn.disabled = Game.state.rp < next.cost;
-    btn.addEventListener("click", function (e) {
-      e.stopPropagation();
-      if (!Game.buyHomeUpgrade()) return;
-      setDialog("(Your home rig is now a " + next.name + " \u2014 token generation +" +
-        next.ratePerSec.toFixed(2) + "/sec)", null);
-      showHomeOverlay();
-      refreshAvailability();
-    });
-    specs.appendChild(btn);
-    if (Game.state.rp < next.cost) {
-      var hint = document.createElement("div"); hint.className = "homeHint";
-      hint.textContent = "Not enough tokens yet \u2014 keep generating.";
-      specs.appendChild(hint);
-    }
-  } else {
-    var max = document.createElement("div"); max.className = "homeHint";
-    max.textContent = "MAX LEVEL \u2014 the next step up is a facility: the Data Center.";
-    specs.appendChild(max);
-  }
-  stage.appendChild(specs);
-  overlay.appendChild(stage);
-  overlay.style.display = "block";
+  mount.appendChild(rateLine);
+  mount.appendChild(specRows(cur, null));
 }
 
 /***************** SHOP PANEL ***************/
@@ -438,21 +398,22 @@ function buildShop() {
       "\nToken Generation: +" + f.ratePerSec.toFixed(2) + "/sec";
     if (f.id === "computer") {
       el.classList.add("hasSpecs");
-      var specBtn = document.createElement("span");
-      specBtn.className = "specBtn";
-      specBtn.textContent = "SPECS";
-      specBtn.title = "See the spec sheet and upgrade your home rig";
-      specBtn.addEventListener("click", function (e) {
+      var upBtn = document.createElement("button");
+      upBtn.type = "button";
+      upBtn.className = "upBtn";
+      upBtn.textContent = "UPGRADE";
+      upBtn.title = "Upgrade your home rig to the next level";
+      upBtn.addEventListener("click", function (e) {
         e.stopPropagation();
-        if (overlay.style.display === "block" && overlay.classList.contains("stageMode")) {
-          pauseOverlayVideos();
-          overlay.style.display = "none";
-          overlay.classList.remove("cardMode", "stageMode");
-        } else {
-          showHomeOverlay();
-        }
+        if (!Game.buyHomeUpgrade()) return;
+        var now = HOME_LEVELS[(Game.state.homeLevel || 1) - 1];
+        setDialog("(Your home rig is now a " + now.name + " \u2014 token generation +" +
+          now.ratePerSec.toFixed(2) + "/sec)", null);
+        renderHomeSpecs();
+        refreshAvailability();
       });
-      el.appendChild(specBtn);
+      el.appendChild(upBtn);
+      el._upBtn = upBtn;
     }
     el.addEventListener("click", function () {
       if (f.id === "computer") {
@@ -548,7 +509,20 @@ function refreshAvailability() {
       el._costEl.textContent = "+" + hl.ratePerSec.toFixed(2) + "/sec";
       el.title = "Name: " + hl.name + "\nHome rig \u00b7 Lv" + hl.level +
         "\nToken Generation: +" + hl.ratePerSec.toFixed(2) + "/sec" +
-        "\nClick: +1 token \u00b7 SPECS: view specs / upgrade";
+        "\nClick: +1 token \u00b7 UPGRADE: next home-rig level";
+      var nxt = HOME_LEVELS[Game.state.homeLevel || 1] || null;
+      if (el._upBtn) {
+        if (nxt) {
+          el._upBtn.textContent = "UPGRADE \u25b8 " + nxt.cost;
+          el._upBtn.disabled = rp < nxt.cost;
+          el._upBtn.title = "Upgrade to Lv" + nxt.level + " " + nxt.name + " \u2014 " + nxt.cost + " tokens";
+        } else {
+          el._upBtn.textContent = "MAX";
+          el._upBtn.disabled = true;
+          el._upBtn.title = "Home rig at max level \u2014 the next step up is a facility";
+        }
+      }
+      renderHomeSpecs();
     } else if (owned) {
       el.className = "shopItem owned";
       el._costEl.textContent = "OWNED";
