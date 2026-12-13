@@ -412,7 +412,12 @@ function buildShop() {
         renderHomeSpecs();
         refreshAvailability();
       });
-      el.appendChild(upBtn);
+      // Right column: rate on top, the (small) UPGRADE pill underneath it.
+      var col = document.createElement("div");
+      col.className = "costCol";
+      col.appendChild(el._costEl);
+      col.appendChild(upBtn);
+      el.appendChild(col);
       el._upBtn = upBtn;
     }
     el.addEventListener("click", function () {
