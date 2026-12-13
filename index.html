@@ -3,20 +3,8 @@
 	<head>
 		<link rel="icon" type="image/ico" href="./images/favicon.ico">
 		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
 		<title>John Titor: The Time Traveler</title>
-
-		<!-- Google Analytics: change UA-XXXXX-X to be your site's ID -->
-		<script>
-		  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
-		  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
-		  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
-		  })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
-
-		  ga('create', 'UA-72605401-3', 'auto');
-		  ga('send', 'pageview');
-		</script>
-
-		<script src="https://code.jquery.com/jquery-2.1.4.min.js"></script>
 		<link rel="stylesheet" href="css/main.css">
 	</head>
 	<body>
@@ -26,28 +14,33 @@
 		  	<div class="overlay">
 		  		<img src="./images/titlelogo.png" alt="">
 		  		<h3><br>John Titor:<br> The Time Traveler</h3>
-		  		<audio controls autoplay><source src="./voices/openingMenu.wav"></audio>
 		  	</div>
+			<div id="charLayer">
+				<img id="charImg" alt="">
+				<video id="charVideo" muted loop playsinline></video>
+			</div>
 			<div id="icons">
 				<table class="table">
 					<tr class="row">
-						<td>
-							<input type="image" id="computer" src="./images/icons/computer.png" height="70" width="70">
-						</td>
 					</tr>
 					<tr class="row2">
 					</tr>
 				</table>
 			</div>
+			<button id="resetSave" type="button">Reset save</button>
 			<div id="dialogBox">
 				<h5>(Click the dialog box to begin the game)</h5>
 			</div>
 
 		</div>
 
+		<audio id="johnVoice" loop preload="auto">
+			<source src="./voices/john-titor-blackhole-voice.mp3">
+		</audio>
+
 		<script src="./js/data.js"></script>
-		<script src="./js/main.js"></script>
 		<script src="./js/script.js"></script>
+		<script src="./js/main.js"></script>
 
 	</body>
 </html>

@@ -1,107 +1,173 @@
 /*
-main.js contains data for rendering based on user's window.innerWidth/Length
-and event listener calls resize function to re-render when user resize window
+ main.js — Phase 0 engine.
+ One state object, one delta-based game loop, localStorage save/load
+ with offline earnings. No polling setIntervals, no jQuery.
+ UI lives in script.js and talks to this engine through window.Game.
 */
+"use strict";
 
-// testing file loading
-console.log("***** MAIN.JS LOADED!!! ***")
+var SAVE_KEY = "johnTitorPhase0SaveV1";
+var OFFLINE_CAP_SECONDS = 8 * 60 * 60; // cap offline earnings at 8 hours
 
-/***************** GAME RENDERING VARIABLE DECLARATION ***************/
-var gameArea = document.getElementById('gameArea'); //DOM div#gameArea
-var widthToHeight = 10 / 6;
-var newWidth = window.innerWidth;
-var newHeight = window.innerHeight;
-var newWidthToHeight = newWidth / newHeight;
-
-
-// **************** ADJUSTING CSS PER WINDOW WIDTH/HEIGHT **************
-if (newWidthToHeight > widthToHeight) {
-  // window width is too wide relative to desired game width
-  newWidth = newHeight * widthToHeight;
-  gameArea.style.height = newHeight + 'px';
-  gameArea.style.width = newWidth + 'px';
-} else { // window height is too high relative to desired game height
-  newHeight = newWidth / widthToHeight;
-  gameArea.style.width = newWidth + 'px';
-  gameArea.style.height = newHeight + 'px';
-}
-
-// apply negative margin on top and left to center game area
-gameArea.style.marginTop = (-newHeight / 2) + 'px';
-gameArea.style.marginLeft = (-newWidth / 2) + 'px';
-// adjust fontsize based on width
-gameArea.style.fontSize = (newWidth / 600) + 'em';
-
-var gameCanvas = document.getElementById('gameCanvas');
-gameCanvas.width = newWidth;
-gameCanvas.height = newHeight;
-
-
-// resize function respond to windows event "resize"
-function resizeGame() {
-    var gameArea = document.getElementById('gameArea');
-    var widthToHeight = 10 / 6;
-    var newWidth = window.innerWidth;
-    var newHeight = window.innerHeight;
-    var newWidthToHeight = newWidth / newHeight;
-
-    if (newWidthToHeight > widthToHeight) {
-        newWidth = newHeight * widthToHeight;
-        gameArea.style.height = newHeight + 'px';
-        gameArea.style.width = newWidth + 'px';
-    } else {
-        newHeight = newWidth / widthToHeight;
-        gameArea.style.width = newWidth + 'px';
-        gameArea.style.height = newHeight + 'px';
-    }
-
-    gameArea.style.marginTop = (-newHeight / 2) + 'px';
-    gameArea.style.marginLeft = (-newWidth / 2) + 'px';
-
-    var gameCanvas = document.getElementById('gameCanvas');
-    gameCanvas.width = newWidth;
-    gameCanvas.height = newHeight;
-}
-
-// resize the canvas to fill browser window dynamically
-window.addEventListener('resize', resizeGame, false);
-window.addEventListener('orientationchange', resizeGame, false);
-
-var ctx = gameCanvas.getContext("2d");
-
-
-// Draw everything
-var render = function () {
-  if (bgReady) {
-    ctx.drawImage(bgImage, currentBG.imgPos[0], currentBG.imgPos[1], currentBG.imgPos[2], currentBG.imgPos[3], currentBG.imgPos[4], currentBG.imgPos[5], newWidth, newHeight);
-  }
-
-  if (charReady) {
-      ctx.drawImage(charImage, currentChar.imgPos[0],
-        currentChar.imgPos[1], currentChar.imgPos[2], currentChar.imgPos[3], currentChar.imgPos[4], newHeight-242, 200, 242);
-  }
-
-  // Display research point accumulated on the upper left screen
-  ctx.fillStyle = "rgb(250, 250, 250)"; //white text
-  ctx.font = "24px Helvetica"; //font style
-  ctx.textAlign = "left"; //alignment
-  ctx.textBaseline = "top";
-  ctx.fillText("Research Point: " + parseFloat(researchPt).toFixed(3), 32, 32);
-
+var state = {
+  rp: 0,
+  ratePerSec: 0,          // sum of owned facility + researched tech rates
+  computerStarted: false, // first computer click turns on Amelia's help rate
+  facilitiesOwned: [],    // facility ids
+  techsResearched: [],    // tech ids
+  scenesSeen: [],         // scene ids already played
+  currentBgId: "computer",
+  ended: false,
+  savedAt: 0
 };
 
-// The main game loop
-var main = function () {
-  var now = Date.now();
-  var delta = now - then;
+function facilityById(id) { return FACILITIES.find(function (f) { return f.id === id; }); }
+function techById(id) { return TECHS.find(function (t) { return t.id === id; }); }
+
+function recomputeRate() {
+  var rate = 0;
+  state.facilitiesOwned.forEach(function (id) { rate += facilityById(id).ratePerSec; });
+  state.techsResearched.forEach(function (id) { rate += techById(id).ratePerSec; });
+  state.ratePerSec = rate;
+}
+
+/***************** SAVE / LOAD ***************/
+function saveGame() {
+  state.savedAt = Date.now();
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) { /* private mode etc. */ }
+}
+
+function loadGame() {
+  var raw = null;
+  try { raw = localStorage.getItem(SAVE_KEY); } catch (e) { }
+  if (!raw) return 0;
+  try {
+    var loaded = JSON.parse(raw);
+    if (loaded && typeof loaded.rp === "number") {
+      state = Object.assign(state, loaded);
+      recomputeRate();
+      // Offline earnings: the 2015 design intent was "leave it running, come back later".
+      var elapsed = Math.min((Date.now() - (loaded.savedAt || Date.now())) / 1000, OFFLINE_CAP_SECONDS);
+      var earned = elapsed > 60 ? state.ratePerSec * elapsed : 0;
+      if (earned > 0) state.rp += earned;
+      return earned;
+    }
+  } catch (e) { /* corrupted save: start fresh */ }
+  return 0;
+}
+
+function resetGame() {
+  try { localStorage.removeItem(SAVE_KEY); } catch (e) { }
+  location.reload();
+}
+
+/***************** CANVAS / BACKGROUND ***************/
+var gameArea = document.getElementById("gameArea");
+var gameCanvas = document.getElementById("gameCanvas");
+var ctx = gameCanvas.getContext("2d");
+var viewW = 0, viewH = 0;
+
+var bgImage = new Image();
+var bgReady = false;
+bgImage.onload = function () { bgReady = true; };
+function setBackground(facility) {
+  bgReady = false;
+  bgImage.src = facility.src;
+  state.currentBgId = facility.id;
+}
+
+function resizeGame() {
+  var widthToHeight = 10 / 6;
+  var w = window.innerWidth, h = window.innerHeight;
+  if (w / h > widthToHeight) { w = h * widthToHeight; } else { h = w / widthToHeight; }
+  viewW = w; viewH = h;
+  gameArea.style.width = w + "px";
+  gameArea.style.height = h + "px";
+  gameArea.style.marginTop = (-h / 2) + "px";
+  gameArea.style.marginLeft = (-w / 2) + "px";
+  gameArea.style.fontSize = (w / 600) + "em";
+  gameCanvas.width = w;
+  gameCanvas.height = h;
+}
+window.addEventListener("resize", resizeGame, false);
+window.addEventListener("orientationchange", resizeGame, false);
+
+function render() {
+  var bg = facilityById(state.currentBgId) || FACILITIES[0];
+  if (bgReady) {
+    ctx.drawImage(bgImage, bg.imgPos[0], bg.imgPos[1], bg.imgPos[2], bg.imgPos[3], 0, 0, viewW, viewH);
+  }
+  ctx.fillStyle = "rgb(250, 250, 250)";
+  ctx.font = "24px Helvetica";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "top";
+  ctx.fillText("Research Point: " + state.rp.toFixed(2) +
+    "  (+" + state.ratePerSec.toFixed(2) + "/sec)", 32, 32);
+  document.title = state.rp.toFixed(2) + " Research Points gained";
+}
+
+/***************** MAIN LOOP ***************/
+var lastTime = 0, saveAccumulator = 0;
+function mainLoop(timestamp) {
+  if (!lastTime) lastTime = timestamp;
+  var deltaSec = Math.min((timestamp - lastTime) / 1000, 1); // clamp tab-switch jumps; offline earnings handle the rest
+  lastTime = timestamp;
+
+  state.rp += state.ratePerSec * deltaSec;
+
+  saveAccumulator += deltaSec;
+  if (saveAccumulator >= 5) { saveAccumulator = 0; saveGame(); }
 
   render();
-  then = now;
+  if (window.GameUI) window.GameUI.refreshAvailability();
+  requestAnimationFrame(mainLoop);
+}
 
-  // Request to do this again ASAP
-  requestAnimationFrame(main);
+window.addEventListener("beforeunload", saveGame);
+
+/***************** PUBLIC ENGINE API ***************/
+window.Game = {
+  state: state,
+  facilityById: facilityById,
+  techById: techById,
+  saveGame: saveGame,
+  resetGame: resetGame,
+  setBackground: setBackground,
+  clickComputer: function () {
+    state.rp += 1;
+    if (!state.computerStarted) {
+      state.computerStarted = true;
+      if (state.facilitiesOwned.indexOf("computer") === -1) {
+        state.facilitiesOwned.push("computer");
+        recomputeRate();
+      }
+    }
+    saveGame();
+  },
+  buyFacility: function (id) {
+    var f = facilityById(id);
+    if (!f || state.facilitiesOwned.indexOf(id) !== -1 || state.rp < f.cost) return false;
+    state.rp -= f.cost;
+    state.facilitiesOwned.push(id);
+    recomputeRate();
+    setBackground(f);
+    saveGame();
+    return true;
+  },
+  buyTech: function (id) {
+    var t = techById(id);
+    if (!t || state.techsResearched.indexOf(id) !== -1 || state.rp < t.cost) return false;
+    state.rp -= t.cost;
+    state.techsResearched.push(id);
+    recomputeRate();
+    saveGame();
+    return true;
+  }
 };
 
-// Let's play this game!
-var then = Date.now();
-main();
+/***************** BOOT ***************/
+resizeGame();
+var offlineEarned = loadGame();
+setBackground(facilityById(state.currentBgId) || FACILITIES[0]);
+requestAnimationFrame(mainLoop);
+if (window.GameUI) window.GameUI.boot(offlineEarned);
