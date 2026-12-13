@@ -59,7 +59,7 @@ with sync_playwright() as p:
 
     js(page, "() => { Game.state.rp = 5000; Game.saveGame(); return true; }")
     page.wait_for_timeout(600)
-    icons_len = page.evaluate("() => document.getElementById('icons').innerHTML.length")
+    icons_len = page.evaluate("() => document.getElementById('shop').innerHTML.length")
     step("shop_icons", icons_html_len=icons_len)
     page.screenshot(path=f"{OUT}/03-shop.png")
 
@@ -75,6 +75,7 @@ with sync_playwright() as p:
     st2 = js(page, "() => ({techs: Game.state.techsResearched, rate: Game.state.ratePerSec})")
     step("tech_and_guards", tech_buy=t1, duplicate_rejected=(dup is False), unaffordable_rejected=(poor is False), state=st2)
 
+    page.click("#menuBtn"); page.wait_for_timeout(200)
     page.click("#saveCodeBtn")
     page.wait_for_timeout(700)
     code = page.evaluate("() => { const ta = document.querySelector('textarea'); return ta ? ta.value : null; }")

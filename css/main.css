@@ -1,27 +1,11 @@
 body {
   background-color: black;
-  font-family: "Helvetica", Georgia, Serif;
-}
-
-table {
-  position: absolute;
-  top: 0;
-  right: 0;
-}
-
-th, td {
-  width: 50px;
-  height: 50px;
-  animation: fadein 2s;
-}
-
-td:active {
-  background-color: lightgray;
-  border-radius: 50%;
+  font-family: "Avenir Next", "Segoe UI", Helvetica, Arial, sans-serif;
+  margin: 0;
 }
 
 img {
-  animation: fadein 2s;
+  animation: fadein 1.2s;
 }
 
 @keyframes fadein {
@@ -31,35 +15,6 @@ img {
 
 canvas {
   z-index: 1;
-}
-
-.overlay {
-  position: relative;
-  margin: 0 auto 0;
-  z-index: 10;
-  width: 40%;
-  height: 75%;
-  top: -60%;
-  background-color: rgba(0,0,0,0.7);
-  transform: translateY(-50%);
-  color: white;
-}
-
-.overlay p {
-  padding: 0 10px 0;
-  text-align: center;
-  margin: 0;
-}
-
-.overlay h3 {
-  text-align: center;
-  margin: 0;
-}
-
-.overlay img {
-  transform: translateY(0%);
-  display: block;
-  margin: 0 auto 0;
 }
 
 #gameArea {
@@ -75,17 +30,258 @@ canvas {
   height: 100%;
 }
 
-/* Regenerated character heads: still (.webp) + talking (.mp4),
-   shown at the lower left, above the dialog box — where the 2015
-   faces.png sprite used to be drawn on the canvas. */
+/* ---------- Overlay: title card / lore card / save-code panel / ending ---------- */
+.overlay {
+  display: none;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 20;
+  width: min(480px, 92%);
+  max-height: 84%;
+  overflow: auto;
+  background: rgba(14, 17, 28, 0.97);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 16px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  padding: 22px 24px;
+  color: #e8ecf4;
+  box-sizing: border-box;
+}
+
+.overlay p {
+  padding: 0 6px;
+  text-align: center;
+  margin: 8px 0 0;
+  line-height: 1.5;
+  font-size: 14px;
+  color: #c6cede;
+}
+
+.overlay h3 {
+  text-align: center;
+  margin: 6px 0 0;
+}
+
+.overlay img {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+}
+
+.overlay textarea {
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffd76a;
+  padding: 10px;
+  font-size: 12px;
+  box-sizing: border-box;
+}
+
+.overlay button {
+  padding: 9px 18px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: linear-gradient(135deg, #6d3bd1, #43228a);
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* ---------- HUD: token pill + gear menu ---------- */
+#hud {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 15;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+#hudPill {
+  background: rgba(10, 12, 20, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  padding: 8px 16px;
+  color: #fff;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+}
+
+#hudPill small {
+  color: #9fd8a8;
+  font-weight: 600;
+  font-size: 14px;
+  margin-left: 6px;
+}
+
+#menuBtn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(10, 12, 20, 0.72);
+  color: #cfd6e4;
+  font-size: 18px;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+}
+
+#menuBtn:hover { color: #fff; }
+
+#menuPop {
+  display: none;
+  position: absolute;
+  top: 48px;
+  left: 0;
+  background: rgba(14, 17, 28, 0.97);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  padding: 6px;
+  min-width: 170px;
+}
+
+#menuPop.open { display: block; }
+
+#menuPop button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 9px 12px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #e8ecf4;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+#menuPop button:hover { background: rgba(255, 255, 255, 0.08); }
+
+/* ---------- Shop panel ---------- */
+#shop {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 248px;
+  z-index: 15;
+  background: rgba(10, 12, 20, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  padding: 12px 12px 10px;
+  box-sizing: border-box;
+  max-height: calc(100% - 32px);
+  overflow: auto;
+}
+
+#shop h4 {
+  color: #8fa3c8;
+  font-size: 11px;
+  letter-spacing: 2.2px;
+  margin: 2px 2px 8px;
+  font-weight: 700;
+}
+
+#shop h4.shopSecond { margin-top: 12px; }
+
+.shopItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 8px;
+  border-radius: 10px;
+  margin-bottom: 5px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  color: #f2f5fa;
+  text-align: left;
+  width: 100%;
+  box-sizing: border-box;
+  font-family: inherit;
+}
+
+.shopItem img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  flex: none;
+}
+
+.shopItem .nm { font-size: 13.5px; font-weight: 600; line-height: 1.15; }
+.shopItem .sub { color: #9aa7bd; font-size: 11px; margin-top: 1px; line-height: 1.3; }
+
+.shopItem .cost {
+  margin-left: auto;
+  text-align: right;
+  color: #ffd76a;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.shopItem .cost small {
+  display: block;
+  color: #9aa7bd;
+  font-weight: 500;
+  font-size: 10px;
+}
+
+.shopItem.owned { opacity: 0.5; cursor: pointer; }
+.shopItem.owned .cost { color: #9fd8a8; font-size: 11px; letter-spacing: 0.5px; }
+
+.shopItem.cant { opacity: 0.55; filter: saturate(0.4); cursor: default; }
+
+.shopItem.can {
+  border-color: rgba(255, 215, 106, 0.45);
+  box-shadow: 0 0 0 1px rgba(255, 215, 106, 0.15), 0 0 14px rgba(255, 215, 106, 0.08);
+  cursor: pointer;
+}
+
+.shopItem.can:hover { background: rgba(255, 215, 106, 0.1); }
+
+#techGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+#techGrid .shopItem {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 8px;
+  margin-bottom: 0;
+}
+
+#techGrid .shopItem img { width: 34px; height: 34px; }
+#techGrid .shopItem .cost { margin-left: 0; text-align: left; }
+#techGrid .shopItem.done { opacity: 0.45; cursor: default; }
+#techGrid .shopItem.done .cost { color: #9fd8a8; font-size: 11px; }
+
+/* ---------- Character portrait ---------- */
 #charLayer {
   display: none;
   position: absolute;
-  left: 10px;
-  bottom: 22%;
-  width: 200px;
-  height: 242px;
+  left: 26px;
+  bottom: 19.5%;
+  width: 264px;
+  height: 46%;
   z-index: 5;
+  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.55));
+  -webkit-mask-image: linear-gradient(to bottom, #000 88%, transparent 99%);
+  mask-image: linear-gradient(to bottom, #000 88%, transparent 99%);
+  pointer-events: none;
 }
 
 #charLayer img,
@@ -96,38 +292,67 @@ canvas {
   object-position: bottom center;
 }
 
+/* ---------- Dialog panel ---------- */
 #dialogBox {
-  background-color: rgb(72,72,72);
   position: absolute;
-  right: 10px;
-  width: 70%;
-  height: 20%;
+  left: 0;
+  right: 0;
   bottom: 0;
-  opacity: 0.8;
-  color: white;
-  text-align: center;
-  padding: 20px;
+  height: 21%;
+  min-height: 132px;
+  z-index: 10;
+  background: linear-gradient(to bottom, rgba(8, 10, 18, 0.84), rgba(8, 10, 18, 0.95));
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(8px);
+  padding: 30px 292px 18px 306px;
   cursor: pointer;
   box-sizing: border-box;
-  overflow: auto;
 }
 
-#saveControls {
+#nameplate {
+  display: none;
   position: absolute;
-  left: 10px;
-  bottom: 10px;
-  z-index: 6;
+  top: -17px;
+  left: 290px;
+  padding: 7px 20px 8px;
+  border-radius: 999px;
+  color: #fff;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 2.5px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
 }
 
-#saveControls button {
-  background: rgba(0,0,0,0.5);
-  color: #ccc;
-  border: 1px solid #666;
-  border-radius: 4px;
-  padding: 4px 8px;
-  cursor: pointer;
-  font-size: 12px;
-  margin-right: 6px;
+#nameplate.char-john   { background: linear-gradient(135deg, #6d3bd1, #43228a); box-shadow: 0 6px 18px rgba(80, 40, 180, 0.5); }
+#nameplate.char-amelia { background: linear-gradient(135deg, #0f766e, #134e4a); box-shadow: 0 6px 18px rgba(13, 118, 110, 0.5); }
+#nameplate.char-you    { background: linear-gradient(135deg, #2563eb, #1e3a8a); box-shadow: 0 6px 18px rgba(37, 99, 235, 0.45); }
+
+#dialogText {
+  color: #eef1f7;
+  font-size: 22px;
+  line-height: 1.5;
+  font-weight: 500;
+}
+
+#dialogHint {
+  position: absolute;
+  right: 292px;
+  bottom: 14px;
+  color: #77839b;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+}
+
+#dialogNext {
+  color: #ffd76a;
+  font-size: 15px;
+  display: inline-block;
+  animation: bob 1.1s ease-in-out infinite;
+}
+
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(4px); }
 }
 
 audio {

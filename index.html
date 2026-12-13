@@ -11,29 +11,33 @@
 
 		<div id="gameArea">
 		 	<canvas id="gameCanvas"></canvas>
-		  	<div class="overlay">
-		  		<img src="./images/titlelogo.png" alt="">
-		  		<h3><br>John Titor:<br> The Time Traveler</h3>
-		  	</div>
+		 	<div class="overlay">
+		 		<img src="./images/titlelogo.png" alt="">
+		 		<h3><br>John Titor:<br> The Time Traveler</h3>
+		 	</div>
+			<div id="hud">
+				<div id="hudPill">Tokens: 0.00 <small id="hudRate">+0.00/sec</small></div>
+				<button id="menuBtn" type="button" title="Save / load / reset">⚙</button>
+				<div id="menuPop">
+					<button id="saveCodeBtn" type="button">Save code</button>
+					<button id="loadCodeBtn" type="button">Enter code</button>
+					<button id="resetSave" type="button">Reset save</button>
+				</div>
+			</div>
+			<div id="shop">
+				<h4>FACILITIES</h4>
+				<div id="facilityList"></div>
+				<h4 class="shopSecond">RESEARCH</h4>
+				<div id="techGrid"></div>
+			</div>
 			<div id="charLayer">
 				<img id="charImg" alt="">
 				<video id="charVideo" muted loop playsinline></video>
 			</div>
-			<div id="icons">
-				<table class="table">
-					<tr class="row">
-					</tr>
-					<tr class="row2">
-					</tr>
-				</table>
-			</div>
-			<div id="saveControls">
-				<button id="saveCodeBtn" type="button">Save code</button>
-				<button id="loadCodeBtn" type="button">Enter code</button>
-				<button id="resetSave" type="button">Reset save</button>
-			</div>
 			<div id="dialogBox">
-				<h5>(Click the dialog box to begin the game)</h5>
+				<div id="nameplate"></div>
+				<div id="dialogText">(Click the dialog box to begin the game)</div>
+				<div id="dialogHint">CLICK TO CONTINUE <span id="dialogNext">▼</span></div>
 			</div>
 
 		</div>

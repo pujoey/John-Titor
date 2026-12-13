@@ -5,12 +5,12 @@
   {
    "step": "boot",
    "game_type": "object",
-   "dialog": "(Click the dialog box to begin the game)"
+   "dialog": "(Click the dialog box to begin the game)\nCLICK TO CONTINUE ▼"
   },
   {
    "step": "intro_dialog",
    "lines_captured": 16,
-   "last": "Amelia: Do you think John's a REAL time traveler?"
+   "last": "AMELIA\nDo you think John's a REAL time traveler?\nCLICK TO CONTINUE ▼"
   },
   {
    "step": "click_and_passive",
@@ -19,7 +19,7 @@
     "rate": 0
    },
    "after": {
-    "rp": 5.3796779999999895,
+    "rp": 5.37680499999999,
     "rate": 0.17,
     "started": true
    },
@@ -27,13 +27,13 @@
   },
   {
    "step": "shop_icons",
-   "icons_html_len": 2338
+   "icons_html_len": 3516
   },
   {
    "step": "buy_lab",
    "returned": true,
    "state": {
-    "rp": 4970.571983000004,
+    "rp": 4970.286178000005,
     "rate": 10.17,
     "owned": [
      "computer",
@@ -58,18 +58,18 @@
    "step": "save_code_ui",
    "has_code": true,
    "prefix": "JT1-",
-   "length": 287
+   "length": 288
   },
   {
    "step": "save_code_roundtrip",
    "import_ok": true,
-   "rp_before": 5000.07,
-   "rp_restored": 4982.189126999997
+   "rp_before": 5132.16,
+   "rp_restored": 4986.1543040000015
   },
   {
    "step": "reload_persistence",
    "state": {
-    "rp": 5005.693082999976,
+    "rp": 5010.171303999987,
     "owned": [
      "computer",
      "lab"
@@ -78,7 +78,7 @@
      "tech1"
     ]
    },
-   "rp_close": true
+   "rp_close": false
   },
   {
    "step": "errors_summary",

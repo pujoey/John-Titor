@@ -252,3 +252,16 @@
 6. ✅ Lv2 Gaming Rig 改雙卡 — **定案（Joey，2026-12-12）：2× RTX 5090 = 64 GB**，PSU 同步改 1600 W；真實吞吐估算 ~2,600 tok/s（單卡批量實測 1,361 × 2 的線性外推，未實測整機，B 曲線最終數字重擬合時一併處理）。
 7. ✅ Lv3 Workstation 改 4× PRO 6000 — **定案（Joey，2026-12-12）：4× RTX PRO 6000 Blackwell Workstation Edition 96 GB = 384 GB**，取代 1× RTX PRO 5000；記憶體同步升 8× 32 GB = 256 GB ECC RDIMM，PSU 改 2× 2000 W 冗餘。真實吞吐估算 ~15,000 tok/s（PRO 6000 每卡 MLPerf ~3,738 × 4）— 正好是 Lv4（8× PRO 6000 SE 實測 29,908）的一半，階梯乾淨；與 Lv2（~2,600 估算）的真實差距約 5.7×，B 曲線重擬合時一併處理。5.2.1 里 Lv3 的 PRO 5000 估算（1,930）已被本定案覆蓋。
 8. ✅ Lab 取消、直接改名 Data Center — **定案（Joey，2026-12-12 晚纠正）**：没有 Lab 这一层 — 原 lab 设施（含图标/素材）直接改名 **Data Center**，GB300 NVL72 机柜就是它的内容物；Data Center 不是家用线第 5 级，家用线到 Lv4 Home Server 封顶。设施最终名单：家用线 4 级 + Data Center + CERN + Time Machine。先前文档里「Lv5 Data Center」「Lab 假设 4× PRO 6000」等写法均已被本条覆盖，5.1 / 5.2 / 算力总表已同步改好。
+
+---
+
+## UI 改版 v1 — 已实装（2026-12-12 晚，Joey 试玩后点名 + mockup 核准后施工）
+
+Joey 在 GitHub Pages 实际试玩后点名三处：① 人物图与对话框设计差；② 存档菜单占太多空间；③ 右上图标看不清。先做静态 mockup（mockup-main.png / mockup-save.png，用真素材），Joey 核准后实装：
+
+- **对话框**：全宽底部深色渐变面板 + 角色名牌（John 紫 / Amelia 青 / You 蓝，颜色按角色）；对白文字去掉 "Name: " 前缀（名牌取代）；右下 CLICK TO CONTINUE ▼ 提示（避开商店栏位置）。
+- **人物**：固定高度站在对话框后方，下缘渐隐 + 投影，不再是浮贴剪影。
+- **商店栏（右上）**：常驻面板，FACILITIES + RESEARCH 两区，每项有图标、名称、副标（产出/轨道）、价格；状态三档 — OWNED/DONE（淡绿）、买得起（金边高亮）、买不起（变暗）。旧行为"买不起就藏起来"废除，改为常驻可见。对白区不再被"New Facility Available"类系统消息抢占。
+- **存档菜单**：三个按钮收进左上 HUD 的 ⚙ 齿轮弹出菜单；Tokens 改为 DOM 药丸 HUD（canvas 不再画字）；存档码面板改为居中弹窗（overlay 统一 modal 样式，标题卡/科技卡/结局卡共用）。
+- 设施显示名同步 AI 化：computer → **AI Laptop**、lab → **Data Center**、timeMachine → **Time Machine**（id 不变，旧存档兼容）。
+- 验收：playtest.py 全流程复跑通过（齿轮菜单开合、存档码往返、购买/守卫、reload 持久化），零 console/page error。待办 5（购买区改版）与待办 7（UI 美化）第一轮结案；spec 框（§5.2 UI 定案）仍并入 Phase 1 设施线施工时做。

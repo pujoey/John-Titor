@@ -97,12 +97,8 @@ function render() {
   if (bgReady) {
     ctx.drawImage(bgImage, bg.imgPos[0], bg.imgPos[1], bg.imgPos[2], bg.imgPos[3], 0, 0, viewW, viewH);
   }
-  ctx.fillStyle = "rgb(250, 250, 250)";
-  ctx.font = "24px Helvetica";
-  ctx.textAlign = "left";
-  ctx.textBaseline = "top";
-  ctx.fillText("Tokens: " + state.rp.toFixed(2) +
-    "  (+" + state.ratePerSec.toFixed(2) + "/sec)", 32, 32);
+  // Token HUD lives in the DOM (#hudPill, updated by script.js) since the
+  // 2026-12 UI redesign; the canvas only paints the background now.
   document.title = state.rp.toFixed(2) + " Tokens generated";
 }
 

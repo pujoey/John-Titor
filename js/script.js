@@ -1,24 +1,33 @@
 /*
- script.js — Phase 0 UI.
- Dialog scene player (data-driven, from SCENES in data.js), icon rendering
- with listeners bound ONCE, overlay lore cards, character portrait layer
- using the transparent still (.webp, RGBA) + talking (.webm, VP9 alpha) heads.
- Browsers without VP9-alpha support (Safari) fall back to the still head.
+ script.js — UI layer.
+ Dialog scene player (data-driven, from SCENES in data.js), shop panel
+ (facilities + research, always visible with owned / affordable / locked
+ states), character portrait layer using the transparent still (.webp,
+ RGBA) + talking (.webm, VP9 alpha) heads, DOM token HUD, and the gear
+ menu holding the save-code controls. Browsers without VP9-alpha support
+ (Safari) fall back to the still head.
 */
 "use strict";
 
 var dialogBox = document.getElementById("dialogBox");
+var dialogText = document.getElementById("dialogText");
+var nameplate = document.getElementById("nameplate");
 var overlay = document.querySelector(".overlay");
-var facilityRow = document.querySelector(".row");
-var techRow = document.querySelector(".row2");
+var facilityList = document.getElementById("facilityList");
+var techGrid = document.getElementById("techGrid");
 var charLayer = document.getElementById("charLayer");
 var charImg = document.getElementById("charImg");
 var charVideo = document.getElementById("charVideo");
 var johnVoice = document.getElementById("johnVoice");
+var hudPill = document.getElementById("hudPill");
+var hudRate = document.getElementById("hudRate");
+var menuBtn = document.getElementById("menuBtn");
+var menuPop = document.getElementById("menuPop");
 
 var dialog = { sceneId: null, lines: [], index: 0, active: false };
-var facilityEls = {}; // id -> {el, shown}
+var facilityEls = {}; // id -> item element
 var techEls = {};
+var pendingScene = null;
 
 /***************** PORTRAIT ***************/
 function showPortrait(charId, talking) {
@@ -57,7 +66,31 @@ function stopJohnVoice() {
   johnVoice.pause();
 }
 
-/***************** DIALOG SCENES ***************/
+/***************** DIALOG ***************/
+// Scene line texts carry a "Name: " prefix from the 2015 script; the
+// nameplate shows the speaker now, so strip the prefix for char lines.
+function stripSpeakerPrefix(text, charId) {
+  var c = CHARACTERS[charId];
+  if (!c) return text;
+  var prefixes = [c.name + ": ", c.name.split(" ")[0] + ": "];
+  for (var i = 0; i < prefixes.length; i++) {
+    if (text.indexOf(prefixes[i]) === 0) return text.slice(prefixes[i].length);
+  }
+  return text;
+}
+
+function setDialog(text, charId) {
+  var isNarration = !text || text.charAt(0) === "(";
+  dialogText.textContent = text || "";
+  if (charId && CHARACTERS[charId] && !isNarration) {
+    nameplate.textContent = CHARACTERS[charId].name.toUpperCase();
+    nameplate.className = "char-" + charId;
+    nameplate.style.display = "block";
+  } else {
+    nameplate.style.display = "none";
+  }
+}
+
 function playScene(sceneId) {
   var lines = SCENES[sceneId];
   if (!lines) return;
@@ -71,8 +104,7 @@ function playScene(sceneId) {
 function showLine() {
   var line = dialog.lines[dialog.index];
   if (!line) { endScene(); return; }
-  dialogBox.style.display = "block";
-  dialogBox.textContent = line.text;
+  setDialog(stripSpeakerPrefix(line.text, line.char), line.char);
   showPortrait(line.char, true);
 }
 
@@ -80,7 +112,7 @@ function endScene() {
   var finished = dialog.sceneId;
   dialog = { sceneId: null, lines: [], index: 0, active: false };
   showPortrait(null, false);
-  dialogBox.textContent = "";
+  setDialog("", null);
   if (finished === "endingTimeTravel") { showEndingCredits(); }
   Game.saveGame();
 }
@@ -88,6 +120,11 @@ function endScene() {
 dialogBox.addEventListener("click", function () {
   overlay.style.display = "none";
   stopOverlayAudio();
+  if (pendingScene && !dialog.active) {
+    var s = pendingScene; pendingScene = null;
+    playScene(s);
+    return;
+  }
   if (!dialog.active) {
     // First click begins the game (intro plays once per save).
     if (Game.state.scenesSeen.indexOf("intro") === -1) { playScene("intro"); }
@@ -150,7 +187,7 @@ function showSaveCodePanel(mode) {
     btn.addEventListener("click", function (e) {
       e.stopPropagation();
       if (Game.importSaveCode(ta.value)) {
-        location.reload(); // boot path rebuilds icons, background and portrait from the loaded state
+        location.reload(); // boot path rebuilds the shop, background and portrait from the loaded state
       } else {
         p.textContent = "That code could not be read. Check that you pasted the whole code, unchanged.";
       }
@@ -175,136 +212,133 @@ function showEndingCredits() {
   Game.saveGame();
 }
 
-/***************** ICONS (bound once) ***************/
-function makeIcon(src, title) {
-  var td = document.createElement("td");
-  var input = document.createElement("input");
-  input.type = "image"; input.src = src;
-  input.height = 70; input.width = 70;
-  input.title = title;
-  input.style.display = "none";
-  td.appendChild(input);
-  return { td: td, el: input, shown: false };
+/***************** SHOP PANEL ***************/
+function makeShopItem(icon, name, sub) {
+  var btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "shopItem cant";
+  var img = document.createElement("img");
+  img.src = icon; img.alt = "";
+  var mid = document.createElement("div");
+  var nm = document.createElement("div");
+  nm.className = "nm"; nm.textContent = name;
+  var sb = document.createElement("div");
+  sb.className = "sub"; sb.textContent = sub;
+  mid.appendChild(nm); mid.appendChild(sb);
+  var cost = document.createElement("div");
+  cost.className = "cost";
+  btn.appendChild(img); btn.appendChild(mid); btn.appendChild(cost);
+  btn._costEl = cost;
+  return btn;
 }
 
-function facilityTitle(f) {
-  return "Name: " + f.name + "\nCost: " + f.cost + " tokens" +
-    "\nToken Generation: +" + f.ratePerSec.toFixed(2) + "/sec" +
-    "\nOwned: " + (Game.state.facilitiesOwned.indexOf(f.id) !== -1 ? 1 : 0);
-}
-function techTitle(t) {
-  return "Name: " + t.name + "\nCost: " + t.cost + " tokens" +
-    "\nToken Generation: +" + t.ratePerSec.toFixed(2) + "/sec" +
-    "\nTrack: " + t.track;
-}
-
-function buildIcons() {
-  // Computer is the starter icon, always visible (it is the clicker).
-  var comp = FACILITIES[0];
-  var compIcon = makeIcon(comp.icon, "");
-  compIcon.el.style.display = "block";
-  compIcon.el.addEventListener("mouseover", function () {
-    compIcon.el.title = "Name: computer\n+ 1 token for each click" +
-      "\nTotal Token Generation: " + Game.state.ratePerSec.toFixed(2) + "/sec";
-  });
-  compIcon.el.addEventListener("click", function () {
-    Game.clickComputer();
-    dialogBox.style.display = "block";
-    if (!dialog.active) dialogBox.textContent = "(You did some googling on your own computer)";
-  });
-  facilityRow.appendChild(compIcon.td);
-
-  FACILITIES.slice(1).forEach(function (f) {
-    var rec = makeIcon(f.icon, facilityTitle(f));
-    rec.el.addEventListener("click", function () {
+function buildShop() {
+  FACILITIES.forEach(function (f) {
+    var sub = f.id === "computer"
+      ? f.blurb
+      : (f.blurb ? f.blurb + " · " : "") + "+" + f.ratePerSec.toFixed(2) + "/sec";
+    var el = makeShopItem(f.icon, f.name, sub);
+    el.title = "Name: " + f.name + "\nCost: " + f.cost + " tokens" +
+      "\nToken Generation: +" + f.ratePerSec.toFixed(2) + "/sec";
+    el.addEventListener("click", function () {
+      if (f.id === "computer") {
+        Game.clickComputer();
+        if (!dialog.active) setDialog("(You did some googling on your own computer)", null);
+        return;
+      }
+      if (Game.state.facilitiesOwned.indexOf(f.id) !== -1) return; // owned: no-op
       if (!Game.buyFacility(f.id)) return;
-      rec.el.style.display = "none"; rec.shown = false;
-      dialogBox.style.display = "block";
-      dialogBox.textContent = "Moving to NEW FACILITY... Congratulation! You constructed a " +
-        f.name + " (Token generation +" + f.ratePerSec.toFixed(2) + "/sec).";
+      setDialog("Moving to NEW FACILITY... Congratulation! You constructed a " +
+        f.name + " (Token generation +" + f.ratePerSec.toFixed(2) + "/sec).", null);
       if (f.triggersEnding && !Game.state.ended) { playScene("endingTimeTravel"); }
     });
-    facilityRow.appendChild(rec.td);
-    facilityEls[f.id] = rec;
+    facilityList.appendChild(el);
+    facilityEls[f.id] = el;
   });
 
   TECHS.forEach(function (t) {
-    var rec = makeIcon(t.icon, techTitle(t));
-    rec.el.addEventListener("click", function () {
+    var el = makeShopItem(t.icon, t.name, t.track + " track");
+    el.title = "Name: " + t.name + "\nCost: " + t.cost + " tokens" +
+      "\nToken Generation: +" + t.ratePerSec.toFixed(2) + "/sec" +
+      "\nTrack: " + t.track;
+    el.addEventListener("click", function () {
+      if (Game.state.techsResearched.indexOf(t.id) !== -1) return;
       if (!Game.buyTech(t.id)) return;
-      rec.td.remove();
-      delete techEls[t.id];
       showTechOverlay(t);
-      dialogBox.style.display = "block";
-      dialogBox.textContent = "(You have acquired new technology '" + t.name + "')";
+      setDialog("(You have acquired new technology '" + t.name + "')", null);
       if (t.scene && Game.state.scenesSeen.indexOf(t.scene) === -1) {
         // Queue the story beat after the lore card is dismissed:
         // it starts on the next dialog click via pendingScene.
         pendingScene = t.scene;
       }
     });
-    techRow.appendChild(rec.td);
-    techEls[t.id] = rec;
+    techGrid.appendChild(el);
+    techEls[t.id] = el;
   });
 }
 
-var pendingScene = null;
-dialogBox.addEventListener("click", function () {
-  if (pendingScene && !dialog.active) {
-    var s = pendingScene; pendingScene = null;
-    playScene(s);
-  }
-});
-
-/***************** AVAILABILITY (called by the main loop) ***************/
+/***************** AVAILABILITY + HUD (called by the main loop) ***************/
+var lastHudText = "";
 function refreshAvailability() {
   var rp = Game.state.rp;
-  FACILITIES.slice(1).forEach(function (f) {
-    var rec = facilityEls[f.id];
-    if (!rec) return;
-    var owned = Game.state.facilitiesOwned.indexOf(f.id) !== -1;
-    var shouldShow = !owned && rp >= f.cost;
-    if (shouldShow && !rec.shown) {
-      rec.el.style.display = "block"; rec.shown = true;
-      rec.el.title = facilityTitle(f);
-      if (!dialog.active) {
-        dialogBox.style.display = "block";
-        dialogBox.textContent = "New Facility Avilable!";
-      }
-    } else if (!shouldShow && rec.shown) {
-      rec.el.style.display = "none"; rec.shown = false;
+
+  var hudText = "Tokens: " + rp.toFixed(2) + " ";
+  if (hudText !== lastHudText) {
+    lastHudText = hudText;
+    hudPill.childNodes[0].textContent = hudText;
+    hudRate.textContent = "+" + Game.state.ratePerSec.toFixed(2) + "/sec";
+  }
+
+  FACILITIES.forEach(function (f) {
+    var el = facilityEls[f.id];
+    if (!el) return;
+    if (f.id === "computer" || Game.state.facilitiesOwned.indexOf(f.id) !== -1) {
+      el.className = "shopItem owned";
+      el._costEl.textContent = "OWNED";
+    } else if (rp >= f.cost) {
+      el.className = "shopItem can";
+      el._costEl.innerHTML = f.cost + "<small>tokens</small>";
+    } else {
+      el.className = "shopItem cant";
+      el._costEl.innerHTML = f.cost + "<small>tokens</small>";
     }
   });
+
   TECHS.forEach(function (t) {
-    var rec = techEls[t.id];
-    if (!rec) return;
-    if (rp >= t.cost / 2 && !rec.shown) {
-      rec.el.style.display = "block"; rec.shown = true;
-      rec.el.title = techTitle(t);
-      if (!dialog.active) {
-        dialogBox.style.display = "block";
-        dialogBox.textContent = "Possible research subject avilable on '" + t.name + "'";
-      }
+    var el = techEls[t.id];
+    if (!el) return;
+    if (Game.state.techsResearched.indexOf(t.id) !== -1) {
+      el.className = "shopItem done";
+      el._costEl.textContent = "DONE";
+    } else if (rp >= t.cost) {
+      el.className = "shopItem can";
+      el._costEl.textContent = t.cost;
+    } else {
+      el.className = "shopItem cant";
+      el._costEl.textContent = t.cost;
     }
-    // Teased at half cost, purchasable at full cost (2015 behaviour).
-    rec.el.disabled = rp < t.cost;
-    rec.el.style.opacity = rp < t.cost ? "0.45" : "1";
   });
 }
+
+/***************** GEAR MENU ***************/
+menuBtn.addEventListener("click", function (e) {
+  e.stopPropagation();
+  menuPop.classList.toggle("open");
+});
+document.addEventListener("click", function (e) {
+  if (!menuPop.contains(e.target)) menuPop.classList.remove("open");
+});
+menuPop.addEventListener("click", function () {
+  menuPop.classList.remove("open");
+});
 
 /***************** BOOT ***************/
 function boot(offlineEarned) {
-  buildIcons();
-  // Restore researched tech icons as removed, owned facilities as hidden:
-  TECHS.forEach(function (t) {
-    if (Game.state.techsResearched.indexOf(t.id) !== -1 && techEls[t.id]) {
-      techEls[t.id].td.remove(); delete techEls[t.id];
-    }
-  });
+  buildShop();
+  overlay.style.display = "block"; // title card, dismissed by the first dialog click
   if (offlineEarned > 0 && !dialog.active) {
-    dialogBox.style.display = "block";
-    dialogBox.textContent = "(While you were away, your compute generated " +
-      offlineEarned.toFixed(2) + " tokens.) Click to continue.";
+    setDialog("(While you were away, your compute generated " +
+      offlineEarned.toFixed(2) + " tokens.) Click to continue.", null);
   }
   var resetBtn = document.getElementById("resetSave");
   if (resetBtn) resetBtn.addEventListener("click", function () { Game.resetGame(); });

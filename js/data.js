@@ -34,16 +34,20 @@ var CHARACTERS = {
 
 /***************** FACILITIES ***************/
 var FACILITIES = [
-  { id: "computer", name: "computer", cost: 0, ratePerSec: 0.17,
+  { id: "computer", name: "AI Laptop", cost: 0, ratePerSec: 0.17,
+    blurb: "Click to generate +1",
     icon: "./images/icons/computer.png", src: "./images/background/bg03a4.jpg",
     imgPos: [0, 0, 1024, 576] },
-  { id: "lab", name: "lab", cost: 30, ratePerSec: 10,
+  { id: "lab", name: "Data Center", cost: 30, ratePerSec: 10,
+    blurb: "GB300 NVL72 rack",
     icon: "./images/icons/lab.png", src: "./images/background/lab3.jpg",
     imgPos: [0, 0, 4000, 2400] },
   { id: "cern", name: "CERN", cost: 100, ratePerSec: 300,
+    blurb: "Singularity research",
     icon: "./images/icons/cern.png", src: "./images/background/cern.jpg",
     imgPos: [0, 0, 1600, 823] },
-  { id: "timeMachine", name: "timeMachine", cost: 1000, ratePerSec: 2000,
+  { id: "timeMachine", name: "Time Machine", cost: 1000, ratePerSec: 2000,
+    blurb: "Requires C204",
     icon: "./images/icons/timeMachineIcon.png", src: "./images/background/timemachine.jpg",
     imgPos: [0, 0, 1920, 1080], triggersEnding: true }
 ];
