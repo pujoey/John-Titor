@@ -131,6 +131,7 @@ function endScene() {
 }
 
 dialogBox.addEventListener("click", function () {
+  pauseOverlayVideos();
   overlay.style.display = "none";
   document.body.classList.remove("titleUp");
   overlay.classList.remove("cardMode", "techMode", "endMode", "homeMode");
@@ -158,8 +159,13 @@ function stopOverlayAudio() {
    one card to the next (the left-docked homeMode once dragged the tech
    card to the left with it). */
 function setOverlayMode() {
-  overlay.classList.remove("titleMode", "cardMode", "techMode", "endMode", "homeMode");
+  pauseOverlayVideos();
+  overlay.classList.remove("titleMode", "cardMode", "techMode", "endMode", "homeMode", "stageMode");
   for (var i = 0; i < arguments.length; i++) { overlay.classList.add(arguments[i]); }
+}
+function pauseOverlayVideos() {
+  var vids = overlay.querySelectorAll("video");
+  for (var i = 0; i < vids.length; i++) { vids[i].pause(); }
 }
 
 /***************** BACKGROUND MUSIC ***************/
@@ -182,6 +188,7 @@ function stopBgm() { if (bgm) { bgm.pause(); } }
 document.addEventListener("pointerdown", startBgm);
 overlay.addEventListener("click", function () {
   var wasTitle = overlay.classList.contains("titleMode");
+  pauseOverlayVideos();
   overlay.style.display = "none";
   overlay.classList.remove("titleMode", "cardMode", "techMode", "endMode", "homeMode");
   stopOverlayAudio();
@@ -325,8 +332,9 @@ function showEndingCredits() {
 }
 
 /***************** HOME UPGRADE PANEL ***************/
-/* Compact left-docked panel (Joey's pick over the centered card): the spec
-   sheets render as tables; it stays clear of the portrait and the dialog. */
+/* Center stage (Joey's direction, superseding the left panel): the rotating
+   laptop video plays in the middle of the screen and the spec sheet floats
+   in front of it as a blue holographic window, like his reference photo. */
 function specTable(lvl, other) {
   var table = document.createElement("table");
   table.className = "specTable";
@@ -344,41 +352,63 @@ function specTable(lvl, other) {
 }
 
 function showHomeOverlay() {
-  setOverlayMode("cardMode", "homeMode");
+  setOverlayMode("cardMode", "stageMode");
   overlay.innerHTML = "";
   var lvlIdx = Math.min(Game.state.homeLevel || 1, HOME_LEVELS.length) - 1;
   var cur = HOME_LEVELS[lvlIdx];
   var next = HOME_LEVELS[lvlIdx + 1] || null;
 
+  var stage = document.createElement("div"); stage.className = "stageWrap";
+  var vid = document.createElement("video");
+  vid.className = "stageVideo";
+  vid.autoplay = true; vid.loop = true; vid.muted = true;
+  vid.setAttribute("playsinline", "");
+  vid.poster = "./images/laptop-stage.webp";
+  vid.src = "./images/laptop-rotating.mp4";
+  stage.appendChild(vid);
+
+  var holo = document.createElement("div"); holo.className = "holoWin";
+  var edge = document.createElement("div"); edge.className = "edge";
+  var body = document.createElement("div"); body.className = "body";
+
   var eyebrow = document.createElement("div"); eyebrow.className = "eyebrow";
   var ebText = document.createElement("span");
-  ebText.textContent = "HOME COMPUTER \u00b7 LV" + cur.level;
+  ebText.textContent = cur.name.toUpperCase() + " \u00b7 LV" + cur.level + " \u2014 SYSTEM SPECS";
   var ebX = document.createElement("span"); ebX.className = "x"; ebX.textContent = "\u2715";
   eyebrow.appendChild(ebText); eyebrow.appendChild(ebX);
-  overlay.appendChild(eyebrow);
-
-  var h = document.createElement("h3");
-  h.textContent = cur.name;
-  overlay.appendChild(h);
+  body.appendChild(eyebrow);
 
   var rateLine = document.createElement("div"); rateLine.className = "rateLine";
   rateLine.textContent = "+" + cur.ratePerSec.toFixed(2) + " tokens/sec \u00b7 real " + cur.real;
-  overlay.appendChild(rateLine);
+  body.appendChild(rateLine);
 
-  overlay.appendChild(specTable(cur, null));
+  var cols = document.createElement("div"); cols.className = "holoCols";
+  var colA = document.createElement("div"); colA.className = "holoCol";
+  var colAhead = document.createElement("div"); colAhead.className = "nextHead";
+  var cat = document.createElement("div"); cat.className = "t";
+  cat.textContent = "CURRENT";
+  colAhead.appendChild(cat); colA.appendChild(colAhead);
+  colA.appendChild(specTable(cur, null));
+  cols.appendChild(colA);
 
   if (next) {
+    var colB = document.createElement("div"); colB.className = "holoCol";
     var head = document.createElement("div"); head.className = "nextHead";
     var ht = document.createElement("div"); ht.className = "t";
     ht.textContent = "NEXT \u00b7 LV" + next.level + " " + next.name.toUpperCase();
     var hd = document.createElement("div"); hd.className = "delta";
     hd.textContent = "+" + (next.ratePerSec - cur.ratePerSec).toFixed(2) + "/sec";
     head.appendChild(ht); head.appendChild(hd);
-    overlay.appendChild(head);
-    overlay.appendChild(specTable(next, cur));
+    colB.appendChild(head);
+    colB.appendChild(specTable(next, cur));
     var nreal = document.createElement("div"); nreal.className = "realLine";
     nreal.textContent = "Real " + next.real;
-    overlay.appendChild(nreal);
+    colB.appendChild(nreal);
+    cols.appendChild(colB);
+  }
+  body.appendChild(cols);
+
+  if (next) {
 
     var btn = document.createElement("button"); btn.type = "button";
     btn.className = "upgradeBtn";
@@ -392,17 +422,21 @@ function showHomeOverlay() {
       showHomeOverlay();
       refreshAvailability();
     });
-    overlay.appendChild(btn);
+    body.appendChild(btn);
     if (Game.state.rp < next.cost) {
       var hint = document.createElement("div"); hint.className = "homeHint";
       hint.textContent = "Not enough tokens yet \u2014 keep generating.";
-      overlay.appendChild(hint);
+      body.appendChild(hint);
     }
   } else {
     var max = document.createElement("div"); max.className = "homeHint";
     max.textContent = "MAX LEVEL \u2014 the next step up is a facility: the Data Center.";
-    overlay.appendChild(max);
+    body.appendChild(max);
   }
+  edge.appendChild(body);
+  holo.appendChild(edge);
+  stage.appendChild(holo);
+  overlay.appendChild(stage);
   overlay.style.display = "block";
 }
 

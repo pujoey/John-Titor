@@ -273,3 +273,10 @@ Joey 在 GitHub Pages 实际试玩后点名三处：① 人物图与对话框设
 - Tech card: horizontal layout (icon tile + RESEARCHED stamp, track/rate badges, capped lore, cost footer) — can no longer overlap the dialog.
 - Ending card: art header, ending eyebrow, run stats (tokens / research / facilities / run time via state.runStartedAt), Keep playing / New game buttons.
 - BUG FIX (Joey's report): univ.mp3 + tech3.mp3 (and preventively all 7 tech voices) re-encoded — the 2015 rips carried encoding glitches Chrome rejects with MEDIA_ERR_DECODE (error 3) before playing a frame; ffmpeg tolerated them. Verified in-browser: all tech voices now reach 'playing'.
+
+### UI round 3 (2026-12-12, late — implemented & pushed)
+- BGM hooked up: openingMenu.wav (~48s) loops from the title click (browser gesture rule); pauses for the ending card's own play, resumes on Keep playing.
+- HUD fixed-width pill (308px, rate pinned right) — the gear button no longer shifts as the token count changes.
+- Overlay mode hygiene: every card shower goes through setOverlayMode() — the left panel's homeMode once leaked into the tech card and dragged it left.
+- AI Laptop shop item: was stuck with makeShopItem's dimmed "cant" class forever (its refresh never set a state class) and its hover description was written once at build. Now it carries the live "can" treatment and name/rate/tooltip all track the home level.
+- SPECS view, final form (supersedes both the centered card and the compact left panel): CENTER STAGE — a generated rotating-laptop video (images/laptop-rotating.mp4, 10s turntable, poster images/laptop-stage.webp) plays in the middle of the screen, and the spec sheet floats in front of it as a BLUE holographic window (Joey's reference photo): two-column CURRENT | NEXT spec tables, diff rows marked ▸, upgrade button in the window. Videos pause whenever the overlay closes or changes mode.
