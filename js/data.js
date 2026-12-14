@@ -35,7 +35,7 @@ var CHARACTERS = {
 /***************** FACILITIES ***************/
 var FACILITIES = [
   { id: "computer", name: "AI Laptop", cost: 0, ratePerSec: 0.17,
-    blurb: "Click to generate +1",
+    blurb: "Click to deploy an agent",
     icon: "./images/icons/computer.png", src: "./images/background/bg03a4.jpg",
     imgPos: [0, 0, 1024, 576] },
   { id: "lab", name: "Data Center", cost: 30, ratePerSec: 10,
@@ -91,7 +91,7 @@ var HOME_LEVELS = [
 ];
 
 var TECHS = [
-  { id: "tech1", name: "Information Networks", cost: 5, ratePerSec: 0.05,
+  { id: "tech1", name: "Multi-Agent Systems", cost: 5, ratePerSec: 0.05,
     track: "Time Travel", icon: "./images/technology/tech002.png",
     voice: "./voices/angels.mp3", scene: "afterTech1",
     description: "What's more important, the data or the jazz? Sure, sure, 'Information should be free' and all that - but anyone can set information free. The jazz is in how you do it, what you do it to, and in almost getting caught without getting caught. The data is 1's and 0's. Life is the jazz. <br> -- Datatech Sinder Roze , 'Infobop'" },
@@ -132,7 +132,7 @@ var SCENES = {
     { char: "john", text: "John: The basics for time travel start at CERN in about a year and end in 2034 with the first 'time machine' built by GE." },
     { char: "john", text: "John: Too bad you know nothing about time travel or I'd teach you how to build a time machine." },
     { char: "john", text: "John: If you still want to know about time travel, then why don't you start by learning the basics of time travel first?" },
-    { char: "john", text: "(Click on computer to start doing research)" },
+    { char: "john", text: "(Click on the computer to deploy your first agent)" },
     { char: "you", text: "You: That was a weird conversation." },
     { char: "you", text: "You: Could he really be telling the truth, or is this just an eloborate HOAX?" },
     { char: "you", text: "You: I guess I will follow his advice to do some research on my own for now..." },
@@ -142,16 +142,16 @@ var SCENES = {
     { char: "amelia", text: "Amelia: Do you think John's a REAL time traveler?" },
     { char: "amelia", text: "Amelia: Tell you what I'll help you do some research too." },
     { char: "amelia", text: "Amelia: I am not as smart as you but I will do my best!!" },
-    { char: null, text: "( With each click on the computer icon on the upper right, your computer uses its compute to generate +1 token. )" },
+    { char: null, text: "( Each click on the computer deploys a new AI agent into your swarm — and each deployment generates +1 token. )" },
     { char: null, text: "( The goal of the game is to generate as many tokens as possible, then spend them like money to research new technologies and build new facilities. )" },
     { char: null, text: "( Hover mouse over the icons on the upper right to find more info. )" },
-    { char: null, text: "( Amelia's help adds 0.017 to your token generation rate continuously. )" },
+    { char: null, text: "( Amelia's agents join your swarm too, adding 0.017 to your token generation rate continuously. )" },
     { char: null, text: "( BE SURE TO THANK AMELIA! )" }
   ],
   afterTech1: [
-    { char: "john", text: "John: Congratulation, I've noticed your effort on researching 'Information Networks'." },
-    { char: "john", text: "John: Being able to access different infomation networks for recent research on algorithms for analyzing information..." },
-    { char: "john", text: "John: ... and models that capture their basic propertie, sites such as IEEE, Quora, or Stackoverflow will be critical to your research on time travel." },
+    { char: "john", text: "John: Congratulation, I've noticed your effort on researching 'Multi-Agent Systems'." },
+    { char: "john", text: "John: Being able to coordinate many agents at once — each one searching, testing, and cross-checking the others..." },
+    { char: "john", text: "John: ... and a swarm is only as smart as what it shares. Sites such as IEEE, Quora, or Stackoverflow will be critical to your research on time travel." },
     { char: "you", text: "You: John, wait! Don't you think it's time to let me in on the secret of time travel?" },
     { char: "you", text: "You: ...OR is this all a big HOAX?" },
     { char: "john", text: "John: ...Fine, here's a list for basic systems for a gravity distortion system that will allow time travel." },

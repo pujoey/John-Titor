@@ -239,6 +239,38 @@ body.titleUp #titleBg { display: block; }
   to { opacity: 0; transform: translateY(-46px); }
 }
 body.titleUp #laptopStage { display: none; }
+/* ---------- Agent swarm ring + big counter (approved mockup, 2026-12-14) ---------- */
+#swarmLayer {
+  position: absolute; left: 50%; top: 47%; transform: translate(-50%, -50%);
+  z-index: 2; pointer-events: none;
+}
+.swarmAgent {
+  position: absolute; width: 24px; height: 24px;
+  transform: translate(-50%, -50%);
+  animation: swarmBob 2.6s ease-in-out infinite;
+}
+.swarmAgent.new { animation: swarmBob 2.6s ease-in-out infinite, swarmPop 0.35s ease-out; }
+@keyframes swarmBob { 0%, 100% { margin-top: 0; } 50% { margin-top: -4px; } }
+@keyframes swarmPop { 0% { scale: 0.2; } 70% { scale: 1.25; } 100% { scale: 1; } }
+#swarmChip {
+  position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%);
+  display: none; white-space: nowrap;
+  background: rgba(10, 8, 30, 0.85); border: 1px solid rgba(126, 240, 212, 0.4);
+  color: #7ef0d4; border-radius: 999px; padding: 3px 12px; font-size: 13.5px; font-weight: 600;
+}
+#bigCounter {
+  position: absolute; left: 50%; top: 5.5%; transform: translateX(-50%);
+  z-index: 3; text-align: center; pointer-events: none; white-space: nowrap;
+  text-shadow: 0 2px 14px rgba(20, 10, 60, 0.8), 0 1px 4px rgba(0, 0, 0, 0.65);
+}
+#bigCount {
+  font-family: "Orbitron", "Noto Sans TC", "Noto Sans SC", sans-serif;
+  font-size: 31px; font-weight: 900; color: #f4f1ff; letter-spacing: 0.5px;
+  font-variant-numeric: tabular-nums;
+}
+#bigRate { font-size: 16px; font-weight: 600; color: #c9c0f2; margin-top: 2px; font-variant-numeric: tabular-nums; }
+#swarmLine { font-size: 14px; font-weight: 600; color: #7ef0d4; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
 
 /* ---------- Home rig specs: permanent ghost text on the left ---------- */
 .ghostSpecs {
@@ -649,7 +681,7 @@ audio {
 }
 
 /* Title screen: the game UI stays hidden until the player begins. */
-body.titleUp #hud, body.titleUp #shop, body.titleUp #dialogBox { display: none !important; }
+body.titleUp #hud, body.titleUp #shop, body.titleUp #dialogBox, body.titleUp #bigCounter, body.titleUp #swarmLayer { display: none !important; }
 
 /* ---------- Shop UPGRADE pill (home rig) ---------- */
 .costCol {

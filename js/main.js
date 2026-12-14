@@ -11,6 +11,7 @@ var OFFLINE_CAP_SECONDS = 8 * 60 * 60; // cap offline earnings at 8 hours
 
 var state = {
   rp: 0,
+  agents: 0,              // swarm size: +1 per computer/stage click, never spent
   ratePerSec: 0,          // sum of owned facility + researched tech rates
   computerStarted: false, // first computer click turns on Amelia's help rate
   facilitiesOwned: [],    // facility ids
@@ -143,6 +144,7 @@ window.Game = {
   setBackground: setBackground,
   clickComputer: function () {
     state.rp += 1;
+    state.agents = (state.agents || 0) + 1;
     if (!state.computerStarted) {
       state.computerStarted = true;
       if (state.facilitiesOwned.indexOf("computer") === -1) {
@@ -208,6 +210,8 @@ window.Game = {
       state.scenesSeen = Array.isArray(parsed.scenesSeen) ? parsed.scenesSeen.filter(validScene) : [];
       state.currentBgId = facilityById(parsed.currentBgId) ? parsed.currentBgId : "computer";
       state.ended = !!parsed.ended;
+      state.agents = (typeof parsed.agents === "number" && parsed.agents > 0) ? Math.floor(parsed.agents) : 0;
+      state.homeLevel = (typeof parsed.homeLevel === "number" && parsed.homeLevel >= 1 && parsed.homeLevel <= HOME_LEVELS.length) ? Math.floor(parsed.homeLevel) : 1;
       state.savedAt = Date.now(); // no offline-earnings bonus from an imported code
       recomputeRate();
       saveGame();

@@ -535,7 +535,7 @@ if (laptopStage) {
     var r = laptopStage.getBoundingClientRect();
     var fx = document.createElement("span");
     fx.className = "floatPlus";
-    fx.textContent = "+1";
+    fx.textContent = tr("swarm.plusOne");
     fx.style.left = (e.clientX - r.left - 10) + "px";
     fx.style.top = (e.clientY - r.top - 14) + "px";
     laptopStage.appendChild(fx);
@@ -544,19 +544,102 @@ if (laptopStage) {
   });
 }
 
+/***************** AGENT SWARM + BIG COUNTER ***************/
+/* Cookie Clicker-style presentation (Joey's approved mockup, 2026-12-14):
+   every click deploys one agent; the swarm rings the stage machine; the
+   token total + per-second rate sit in big type right above the machine. */
+var bigCountEl = document.getElementById("bigCount");
+var bigRateEl = document.getElementById("bigRate");
+var swarmLineEl = document.getElementById("swarmLine");
+var swarmLayer = document.getElementById("swarmLayer");
+var swarmChip = document.getElementById("swarmChip");
+var BOT_SVG = '<svg viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="5.4" r="1.7" fill="#7ef0d4"/><rect x="11.2" y="6.6" width="1.6" height="3" fill="#7ef0d4"/><rect x="4" y="9.5" width="16" height="10.5" rx="4.5" fill="#14313f" stroke="#35c4b5" stroke-width="1.4"/><circle cx="9.2" cy="14.8" r="1.6" fill="#7ef0d4"/><circle cx="14.8" cy="14.8" r="1.6" fill="#7ef0d4"/></svg>';
+function fmtTokens(n) {
+  if (n < 1000) {
+    var v = Math.floor(n * 100) / 100;
+    return v % 1 === 0 ? String(v) : v.toFixed(2);
+  }
+  var units = ["thousand", "million", "billion", "trillion", "quadrillion", "quintillion"];
+  var i = -1;
+  while (n >= 1000 && i < units.length - 1) { n /= 1000; i++; }
+  return n.toFixed(3) + " " + units[i];
+}
+var _bigKey = "";
+function renderBigCounter() {
+  if (!bigCountEl) return;
+  var key = Math.floor(Game.state.rp * 100) + "|" + Game.state.ratePerSec.toFixed(2) + "|" + (Game.state.agents || 0) + "|" + I18N.lang;
+  if (key === _bigKey) return;
+  _bigKey = key;
+  bigCountEl.textContent = tr("ui.bigTokens", { n: fmtTokens(Game.state.rp) });
+  bigRateEl.textContent = tr("ui.perSecLine", { n: fmtTokens(Game.state.ratePerSec) });
+  swarmLineEl.textContent = tr("swarm.count", { n: (Game.state.agents || 0).toLocaleString("en-US") });
+}
+var _swarmKey = "";
+var _prevAgents = 0;
+function renderSwarm() {
+  if (!swarmLayer || !laptopStage) return;
+  var agents = Game.state.agents || 0;
+  var stageW = laptopStage.offsetWidth, stageH = laptopStage.offsetHeight;
+  if (!stageW || !stageH) return;
+  var key = agents + "|" + _stageKeyShown + "|" + stageW + "x" + stageH + "|" + I18N.lang;
+  if (key === _swarmKey) return;
+  _swarmKey = key;
+  // Hug the visible machine (the video frame carries transparent padding)
+  // and keep the swarm a bounded disc: at most 3 rings, radius capped, so a
+  // huge swarm collapses into the overflow chip instead of carpeting the room.
+  var baseR = Math.max(stageW, stageH) / 2 - 12;
+  var plan = [], r = baseR;
+  while (plan.length < 3 && r <= 262) {
+    plan.push({ r: r, cap: Math.floor(2 * Math.PI * r / 28) });
+    r += 34;
+  }
+  var size = Math.ceil((r - 34 + 16) * 2);
+  swarmLayer.style.width = size + "px";
+  swarmLayer.style.height = size + "px";
+  var capacity = 0;
+  plan.forEach(function (p) { capacity += p.cap; });
+  var show = Math.min(agents, capacity);
+  var old = swarmLayer.querySelectorAll(".swarmAgent");
+  for (var j = 0; j < old.length; j++) old[j].remove();
+  var cx = size / 2, cy = size / 2, placed = 0;
+  for (var k = 0; k < plan.length && placed < show; k++) {
+    var n = Math.min(plan[k].cap, show - placed);
+    for (var i = 0; i < n; i++) {
+      var a = (i / n) * Math.PI * 2 - Math.PI / 2 + k * 0.31;
+      var d = document.createElement("div");
+      d.className = "swarmAgent" + (placed === show - 1 && agents > _prevAgents && show === agents ? " new" : "");
+      d.style.left = (cx + plan[k].r * Math.cos(a)) + "px";
+      d.style.top = (cy + plan[k].r * Math.sin(a)) + "px";
+      d.style.animationDelay = (placed * 0.07) + "s";
+      d.innerHTML = BOT_SVG;
+      swarmLayer.appendChild(d);
+      placed++;
+    }
+  }
+  _prevAgents = agents;
+  if (agents > capacity) {
+    swarmChip.style.display = "block";
+    swarmChip.textContent = tr("swarm.more", { n: fmtTokens(agents - capacity) });
+  } else {
+    swarmChip.style.display = "none";
+  }
+}
+
 /***************** AVAILABILITY + HUD (called by the main loop) ***************/
 var lastHudText = "";
 function refreshAvailability() {
   var rp = Game.state.rp;
 
-  var hudText = rp.toFixed(2);
+  var hudText = fmtTokens(rp);
   if (hudText !== lastHudText) {
     lastHudText = hudText;
     hudCount.textContent = hudText;
-    hudRate.textContent = "+" + Game.state.ratePerSec.toFixed(2) + tr("ui.perSec");
+    hudRate.textContent = "+" + fmtTokens(Game.state.ratePerSec) + tr("ui.perSec");
   }
 
   syncStageVideo();
+  renderBigCounter();
+  renderSwarm();
 
   FACILITIES.forEach(function (f) {
     var el = facilityEls[f.id];
@@ -670,6 +753,7 @@ function relocalize() {
   });
   refreshShopTexts();
   lastHudText = ""; // force the HUD (incl. the rate suffix) to rewrite in the new language
+  _bigKey = ""; _swarmKey = ""; // big counter + swarm re-render in the new language too
   refreshAvailability();
   _specsLevelShown = 0;
   renderHomeSpecs();

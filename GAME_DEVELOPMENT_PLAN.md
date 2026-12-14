@@ -291,3 +291,61 @@ Joey 在 GitHub Pages 实际试玩后点名三处：① 人物图与对话框设
 ### Localization (2026-12-13, Joey)
 - **Language buttons live on the TITLE card** (Joey moved them off the gear menu, 2026-12-13): English / 繁體中文 pills under the begin prompt; clicking one re-renders the whole game — title included (約翰·提托 / 時光旅人) — without dismissing the card. Traditional Chinese only for now, per Joey. In the zh-TW version Amelia is named **阿朵** (Joey, 2026-12-13). The zh-TW text writes **"token" in English** rather than 代幣 or 詞元 (Joey, 2026-12-13: neither Chinese term is familiar to players in the AI-generation sense — after checking Gigabyte's own GAIFA page, which uses 詞元產出, he still chose plain "token"). The choice persists in localStorage `jtLang`, separate from the game save.
 - Text lives in **text files**: `lang/en.json` + `lang/zh-TW.json` (136 keys each, identical key sets) — UI, shop, specs, save/load, ending card, and ALL story dialogue (`dlg.<scene>.<index>`). `js/i18n.js` holds the engine with English embedded as fallback; adding a language later = one more JSON file + a SUPPORTED entry + a menu button (a zh-CN draft exists locally, not shipped). Tech-card lore quotes (Alpha Centauri) stay in English as quoted source material.
+
+---
+
+## Phase 1 科技树 — 提案（2026-12-13，阿朵拟，待 Joey 拍板）
+
+结构：共享根 → 双轨并行（不锁定，Joey 定案）→ 各一个 apex。现有 7 个科技全部保留原位，只加前置关系与新节点。
+
+**共享根**
+- Information Networks（5，既有）— 两轨共同起点
+
+**Time Travel 轨（蓝）**
+- Advanced Subatomic Theory（20，既有）← Info Networks
+- Applied Physics（50，既有）← Subatomic Theory
+- C204 四大组件（新，全部 ← Applied Physics；名称出自 2015 原作 John 自己的对白清单 afterTech1）：
+  - Magnetic Housing Units（90）— **需先拥有 CERN 设施**（全树唯一设施门槛）
+  - Electron Injection Manifold（90）
+  - Cooling & X-Ray Venting（110）
+  - Gravity Sensors (VGL)（110）
+- ★ **C204 Gravity Distortion Unit**（200，APEX）← 四组件齐 → 解锁建造 Time Machine（结局）
+
+**Hoax 轨（橙）** — 每个节点附带解锁证据卡（research/evidence-cards.md 的 8 张）
+- Social Psych（40，既有）← Info Networks → 证据：Sockpuppet Analysis (S3)
+- Intellectual Integrity（50，既有）← Social Psych → 证据：Failed Predictions (S7)、The "5110" Slip (S8)
+- Secrets of the Human Brain（60，既有）← Social Psych → 证据：Kaku's Verdict (S5)
+- Ethical Calculus（70，既有）← Intellectual Integrity + Human Brain → 证据："Literary Experiment" Claim (S6)
+- ★ **The Smoking Gun**（150，APEX）← Ethical Calculus + 核心证据集齐 → 解锁面对面对质（结局）；对质中 John 的反驳 = Worldline Divergence (P9)，信徒牌 Dubke (B5) / Pamela (B3) 作为他的辩护在对质场景中出现
+
+注：成本全为占位数字，留给正式版平衡 pass；TT 轨总成本 ≈ 675，Hoax 轨 ≈ 375（不含共享根）。提案图已在 2026-12-13 的对话里给 Joey 看过（widget mockup）。
+
+---
+
+## AI Agent Swarm — 提案（2026-12-14，Joey 提出，待拍板，未实装未 push）
+
+Joey 原话方向：Information Networks 应改得更 AI 相关；花 token 建立 AI agent swarm，每次点击 = 往 swarm 里加一个 agent。视觉参照 Cookie Clicker：agent 像 cursor 一样环绕中央的机器（AI Laptop 等 stage 机器仍是点击目标，swarm 在它周围成圈生长）。可点击 mockup 已于 2026-12-14 在对话中给 Joey 试（widget "Agent swarm mockup"），等他对观感的反馈。
+
+提案映射（阿朵拟，待 Joey 确认）：
+- Click = deploy 一个新 agent 进 swarm；机器 = swarm 的 hosting（Laptop 跑几个、G894 跑上千、GB300 rack 跑一座城），token 由 swarm 的工作产生，取代旧的 "you googling" 点击文案。
+- Amelia 的 +rate = 她自己的 agents 加入 swarm（字面化她帮忙做研究）；John vs Amelia 的 open/closed 辩论随之变成 "open the swarm or seal it"，beat-8 的 publish/seal 选择也跟着改。
+- 共享根科技改名候选：**Multi-Agent Systems**（阿朵首选，贴合科技树学术命名风）/ Agent Swarm / Swarm Intelligence。
+- 视觉：最多两圈 sprite（~44 个），超出用 overflow chip 计数（"+N more in the swarm"），真实 agent 数另有 counter 显示；点击时 "+1 agent" pop-in + 轻微 bob。变体想法（待定）：升级后 agent 换色/换阶级，Amelia 的 agents 用金色天线点区分（本体已是 teal）。
+
+待 Joey 拍板：
+1. Swarm 何时开始 — 从第一次点击就有，还是先 solo、第一个科技才创建 swarm？（2026-12-14 已问，未答）
+2. 根科技改名选哪个？
+3. 机制含义（平衡关键，未问）：每个 agent 是否永久加产出率（点击变复利型 idle 生成器，需重做平衡），还是 agent 数只是视觉 + 统计、产出仍由机器/设施速率决定？Joey 的 "spending tokens to create swarm" 也可能指科技花费创建、点击免费加 agent — 需确认点击本身是否花 token。
+
+---
+
+## Agent Swarm 重构 — 定案（2026-12-14，Joey）
+
+- **点击 = 部署 AI agent**：从**第一次点击**就开始（Joey 定案，不等第一个科技）。agent swarm 围绕中央机器（Cookie Clicker 式光环布局，Joey 提供了 CC 截图参考）。
+- **根科技改名**：Information Networks 改为 AI 方向（候选：Multi-Agent Systems / Agent Swarm / Swarm Intelligence — 待 Joey 选定）。
+- **Token 显示学 Cookie Clicker**：画面中央上方大字显示总量，词单位缩写（2.621 million tokens 式，3 位小数），下方一行 per second: xxx。取代现行左上角 pill HUD 的大数字（gear 按钮位置待配合调整）。
+- **Sprite 容量**：mockup v2 实测 — 聊天 mockup 尺寸下约 3–4 环、~90 个 sprite 就满；正式版舞台更大，可容更多。超量后只显示计数 chip（+N more），不继续堆 sprite。环数/间距按舞台尺寸动态算（每环容量 = 圆周 / 28px）。
+- Mockup：v1（2026-12-14 widget）环绕+点击+1 agent；v2 加了 CC 式中央大数字、per second、容量测试按钮与 Early/Mid/Late 预设（Late 预设 = 2.621 trillion tokens / per second 850.868 million，对照 Joey 的 CC 截图）。
+- 连带待改（实作时）：intro 对白的点击教学行（现为 "googling" 说法）、sys.googling 行、Amelia 的 +rate 改述为她的 agent 加入 swarm。
+- **Mockup v3 已核准（2026-12-14，Joey: "this mock up is good"）**：数字块（总量 + per second）锚定在机器正上方、随 swarm 群集移动；agent 环绕机器；从第一次点击开始加 agent。实作范围（待 Joey 下令）：点击机制改述、中央大数字 HUD、agent ring 渲染、intro 点击教学对白重写。根科技改名仍未定（阿朵推荐 Multi-Agent Systems）。
+- **已实作并上线（2026-12-14）**：swarm + 大数字 HUD 进正式版。state.agents = 累计点击（存档/存档码都带，旧存档从 0 起算）；stage 点击浮字改为 "+1 agent"；agent 环绕机器（贴合可见机身、最多 3 环、半径上限 262px，实测容量 ≈138 个 sprite，超出进 chip）；大数字置于机器正上方（总量 + per second + Agents in swarm 行），Cookie Clicker 词单位格式（2.622 trillion tokens）；左上 pill 同步改用缩写格式防溢出。Information Networks 正式改名 **Multi-Agent Systems**（繁中：多代理系統），intro 教学行 7/17/20 与 afterTech1 前三行已改写为 swarm 版本（EN + 繁中）。本地 Patchright 全套探针通过、零 console 错误；截图 playtest-shots/swarm-40-agents-v2.png、swarm-late-v2.png。
